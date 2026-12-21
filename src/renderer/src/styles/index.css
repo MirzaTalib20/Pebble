@@ -1,0 +1,274 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI Variable', 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: #18181b;
+  }
+
+  html.dark,
+  html.dark body,
+  html.dark #root {
+    color: #ffffff;
+  }
+}
+
+/* Frameless window drag regions */
+.app-drag {
+  -webkit-app-region: drag;
+}
+.app-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Airy Light Frosted-Glass Panel (matches reference image, zero outer grey frame) */
+.glass-panel {
+  background-color: rgba(246, 249, 252, 0.92);
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(241, 248, 252, 0.68) 45%,
+    rgba(236, 245, 250, 0.78) 100%
+  );
+  backdrop-filter: blur(36px) saturate(180%);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.92);
+}
+
+/* Dark Frosted-Glass Panel */
+html.dark .glass-panel {
+  background-color: rgba(22, 22, 26, 0.92);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.055) 0%,
+    rgba(255, 255, 255, 0.01) 24%,
+    rgba(0, 0, 0, 0.06) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+}
+
+/* Frosted dropdown, context menu & preview popover */
+.glass-popover {
+  background-color: rgba(252, 253, 255, 0.96);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow:
+    0 24px 60px -12px rgba(15, 23, 42, 0.24),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+}
+
+html.dark .glass-popover {
+  background-color: rgba(26, 26, 31, 0.95);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 40%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 24px 60px -12px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+}
+
+@keyframes popoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-popover-in {
+  animation: popoverIn 140ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Bottom ~56px gradient fade on each column */
+.col-fade-mask {
+  mask-image: linear-gradient(to bottom, black calc(100% - 56px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 56px), transparent 100%);
+}
+
+/* Global premium macOS-style rounded pill scrollbar across ALL panels, previews, menus & code blocks
+   (NOTE: never set scrollbar-width/scrollbar-color, as Chromium 121+ disables ::-webkit-scrollbar) */
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 6px;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(15, 23, 42, 0.2);
+  border-radius: 9999px;
+  border: 1.5px solid transparent;
+  background-clip: padding-box;
+  min-height: 28px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(15, 23, 42, 0.42);
+}
+html.dark *::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.22);
+}
+html.dark *::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.44);
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Column scroll areas: stay completely invisible until hovering the column */
+.col-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+.col-scroll::-webkit-scrollbar-thumb {
+  background-color: transparent;
+}
+.col-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(15, 23, 42, 0.24);
+}
+.col-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(15, 23, 42, 0.44);
+}
+html.dark .col-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+html.dark .col-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.46);
+}
+
+/* Hidden scrollbar for horizontal compact tab bar */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Responsive 7-column equal width >= 980px, 3-column scroll-snap 640-979px */
+.columns-strip {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+}
+.column-pane {
+  flex: 1 1 0%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+@media (max-width: 979px) {
+  .columns-strip {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  .column-pane {
+    flex: 0 0 33.3333%;
+    min-width: 33.3333%;
+    scroll-snap-align: start;
+  }
+}
+
+/* Highlight.js code inside previews */
+.clipstack-code pre {
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+}
+.clipstack-code code.hljs {
+  background: transparent !important;
+  padding: 0 !important;
+  font-family: 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-toast-in {
+  animation: toastIn 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* macOS Preferences blue slider */
+.macos-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+.macos-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #e5e5ea;
+  border: 0.5px solid rgba(0, 0, 0, 0.18);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+.macos-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.06);
+}
+.macos-slider::-webkit-slider-thumb:active {
+  transform: scale(0.98);
+}
+
+/* Frosted dark menu popover (matches macOS NSPopUpButton menu) */
+.macos-menu {
+  background: rgba(28, 30, 36, 0.94);
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 20px 50px -10px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+}
+html:not(.dark) .macos-menu {
+  background: rgba(250, 250, 252, 0.96);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow:
+    0 20px 44px -10px rgba(15, 23, 42, 0.22),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+}

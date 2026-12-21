@@ -1,0 +1,11 @@
+node_modules/
+website/node_modules/
+website/.next/
+out/
+dist/
+dist-pebble/
+website/public/download/*.exe
+*.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db

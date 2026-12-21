@@ -1,0 +1,40 @@
+appId: app.pebble.desktop
+productName: Pebble
+copyright: Copyright © 2026 Pebble
+asar: true
+npmRebuild: false
+asarUnpack:
+  - "node_modules/better-sqlite3/**"
+  - "node_modules/get-windows/**"
+  - "node_modules/ffmpeg-static/**"
+  - "node_modules/material-icon-theme/icons/**"
+  - "node_modules/devicon/icons/**"
+directories:
+  buildResources: build
+  output: dist
+files:
+  - "out/**"
+  - "resources/**"
+  - "package.json"
+  - "!node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}"
+  - "!node_modules/*/{test,__tests__,tests,powered-test,example,examples}"
+extraResources:
+  - from: resources
+    to: resources
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+  signAndEditExecutable: false
+  artifactName: "${productName}-Setup-${version}.${ext}"
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Pebble
+  runAfterFinish: true
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico

@@ -1,0 +1,253 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-bg: #0a0a09;
+  --color-surface: #0e0e0c;
+  --color-surface-2: #151513;
+  --color-border: #272724;
+  --color-border-strong: #40403b;
+  --color-text: #fafaf8;
+  --color-muted: #c3c3ba;
+  --color-subtle: #8a8a83;
+  --color-primary-400: #ca8a04;
+  --color-primary-500: #facc15;
+  --color-primary-600: #fde047;
+  --color-accent: #facc15;
+}
+
+html.light {
+  --color-bg: #fafaf8;
+  --color-surface: #ffffff;
+  --color-surface-2: #f4f4f0;
+  --color-border: #e6e6df;
+  --color-border-strong: #d4d4ca;
+  --color-text: #0a0a09;
+  --color-muted: #575750;
+  --color-subtle: #7c7c74;
+  --color-primary-400: #eab308;
+  --color-primary-500: #facc15;
+  --color-primary-600: #ca8a04;
+  --color-accent: #ca8a04;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 6px 6px;
+  }
+
+  html.light body {
+    background-image: radial-gradient(rgba(10, 10, 9, 0.06) 1px, transparent 1px);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+}
+
+/* Liquid-glass navbar specular bevels */
+.glass-nav {
+  background-color: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.35),
+    0 12px 40px -12px rgba(0, 0, 0, 0.65);
+}
+
+html.light .glass-nav {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 0 rgba(10, 10, 9, 0.06),
+    0 12px 32px -12px rgba(10, 10, 9, 0.12);
+}
+
+/* Liquid frosted-glass surface for Hero 7-column table */
+.glass-table {
+  background: linear-gradient(
+    180deg,
+    rgba(24, 24, 28, 0.56) 0%,
+    rgba(16, 16, 19, 0.66) 100%
+  );
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
+    0 32px 100px -15px rgba(0, 0, 0, 0.82);
+}
+
+html.light .glass-table {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(250, 250, 248, 0.78) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 0 rgba(10, 10, 9, 0.05),
+    0 24px 80px -18px rgba(15, 23, 42, 0.16);
+}
+
+/* Subtle warm-iridescent dithered mesh surface for showcase backdrops */
+.mesh-backdrop {
+  background:
+    radial-gradient(ellipse 65% 55% at 22% 20%, rgba(250, 204, 21, 0.22), transparent 65%),
+    radial-gradient(ellipse 60% 50% at 80% 25%, rgba(99, 130, 224, 0.2), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 50% 85%, rgba(168, 118, 212, 0.14), transparent 70%),
+    var(--color-surface-2);
+}
+
+/* CopyHaste-style iridescent prism arc + fine dithered dot matrix for Hero */
+.hero-prism-bg {
+  background:
+    radial-gradient(ellipse 38% 58% at 18% 22%, rgba(56, 130, 246, 0.24), transparent 70%),
+    radial-gradient(ellipse 36% 52% at 38% 28%, rgba(236, 72, 153, 0.15), transparent 68%),
+    radial-gradient(ellipse 40% 50% at 56% 18%, rgba(250, 204, 21, 0.22), transparent 65%),
+    radial-gradient(ellipse 42% 55% at 78% 36%, rgba(34, 211, 238, 0.14), transparent 68%),
+    radial-gradient(ellipse 35% 45% at 88% 55%, rgba(168, 85, 247, 0.16), transparent 70%),
+    #0a0a0d;
+}
+
+html.light .hero-prism-bg {
+  background:
+    radial-gradient(ellipse 38% 58% at 18% 22%, rgba(56, 130, 246, 0.18), transparent 70%),
+    radial-gradient(ellipse 36% 52% at 38% 28%, rgba(236, 72, 153, 0.12), transparent 68%),
+    radial-gradient(ellipse 40% 50% at 56% 18%, rgba(250, 204, 21, 0.24), transparent 65%),
+    radial-gradient(ellipse 42% 55% at 78% 36%, rgba(34, 211, 238, 0.14), transparent 68%),
+    radial-gradient(ellipse 35% 45% at 88% 55%, rgba(168, 85, 247, 0.14), transparent 70%),
+    #fafaf8;
+}
+
+.hero-dither-overlay {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.085) 0.75px, transparent 0.75px),
+    radial-gradient(rgba(0, 0, 0, 0.35) 0.75px, transparent 0.75px);
+  background-size: 4px 4px;
+  background-position: 0 0, 2px 2px;
+}
+
+html.light .hero-dither-overlay {
+  background-image:
+    radial-gradient(rgba(10, 10, 9, 0.08) 0.75px, transparent 0.75px),
+    radial-gradient(rgba(255, 255, 255, 0.65) 0.75px, transparent 0.75px);
+}
+
+@layer utilities {
+  /* Hero bottom fade into page canvas */
+  .hero-fade-mask {
+    mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
+  }
+
+  /* Subtle warm yellow-to-gold gradient for buttons & badges */
+  .bg-yellow-grad {
+    background-image: linear-gradient(135deg, #fef08a 0%, #facc15 48%, #eab308 100%);
+  }
+  .bg-yellow-grad:hover {
+    background-image: linear-gradient(135deg, #fef9c3 0%, #fde047 48%, #facc15 100%);
+  }
+}
+
+@keyframes prismFloat {
+  0%,
+  100% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 4% 3%;
+  }
+}
+
+@keyframes buttonSheen {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+  }
+}
+
+.hero-prism-bg {
+  background-size: 112% 112%;
+  animation: prismFloat 14s ease-in-out infinite;
+}
+
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-22deg);
+  pointer-events: none;
+}
+.btn-sheen:hover::after {
+  animation: buttonSheen 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-prism-bg {
+    animation: none;
+  }
+  .btn-sheen:hover::after {
+    animation: none;
+  }
+}
+
+/* Outlined giant footer watermark */
+.footer-watermark {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--color-border-strong);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Keyboard keycap styling */
+.kbd-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-text);
+  background: linear-gradient(180deg, var(--color-surface-2) 0%, var(--color-surface) 100%);
+  border: 1px solid var(--color-border-strong);
+  border-bottom-width: 2px;
+  border-radius: 0.45rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28);
+}
