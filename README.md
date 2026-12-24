@@ -12,31 +12,33 @@ Download and run the latest Windows installer from Releases:
 ## Features
 
 - **Background System Tray & Global Hotkey**
-  - Runs silently in the Windows system tray (`Open ClipStack`, `Settings`, `Pause recording`, `Quit`).
-  - Press **Ctrl+Shift+V** (configurable) anywhere to open a frameless, always-on-top, resizable floating panel near your cursor. Loses focus → hides automatically.
+  - Runs silently in the Windows system tray (`Open Pebble`, `Settings...`, `Pause recording` / `Resume recording`, `Quit Pebble`).
+  - Press **Ctrl+Shift+V** (configurable) anywhere to open a frameless, always-on-top, resizable floating panel near your cursor. Loses focus → hides automatically, or pin the window to keep it open while working.
   - Optional **Start with Windows** toggle (`app.setLoginItemSettings`).
 - **Automatic Clipboard Watcher (400 ms)**
-  - Captures plain text, HTML, images (`clipboard.readImage`), and Windows files/folders (`FileNameW` / FileDropList).
-  - Deduplicates via SHA-256 hashing and merges/moves repeats to the top.
+  - Captures plain text, HTML, images (`clipboard.readImage`), and Windows files/folders (`FileNameW` / `.NET FileDropList`).
+  - Deduplicates via SHA-256 hashing and bumps repeated copies to the top.
   - **No auto-paste**: picking an item writes it back to the system clipboard in its original format, shows a subtle **Copied** toast, and hides the panel so you paste manually with `Ctrl+V`. Self-writes are ignored by the watcher and simply bump the existing item to the top.
-- **Six Auto-Classified Columns**
-  1. **Text** — Plain text & rich HTML.
-  2. **Code** — Auto-detects 50+ languages via `highlight.js`, renders syntax highlighting with 45+ selectable offline themes, and shows a language badge.
-  3. **Links** — URLs with async `<title>` & favicon preview (the only network call in the app) and toggleable tracking-parameter cleaning (`utm_*`, `fbclid`, `gclid`, `mc_eid`, `igshid`, etc.).
-  4. **Files** — Single files, multi-file selections, or folders saved as one item showing counts, names, icons, and sizes; copying restores the full file list to the Windows clipboard.
-  5. **Media** — Clipboard images (stored as PNG + thumbnails in `userData`) and image/video/audio files.
-  6. **Colors** — Detects 20+ formats (HEX, HEX8, RGB/RGBA, HSL/HSLA, HWB, OKLCH, OKLAB, CIE Lab, CIE LCH, CMYK, Display P3, XYZ, CSS Named colors, etc.) using `culori` with live swatches and right-click **Copy as...** conversion.
-- **Fast Keyboard-First UI**
-  - Fuzzy search (`fuse.js`) — start typing anywhere in the panel.
-  - **List** and **Grid** view toggle, resizable window with remembered dimensions.
-  - **Alt + Hover** large preview overlay (full text, highlighted code, full image, color formats, file list).
-  - **Pin** items to keep them at the top and protect them from auto-pruning.
+- **7-Column Multi-Column Board (History + 6 Auto-Classified Columns)**
+  - **History** — Chronological stream of all recent clipboard items across every type.
+  - **Text** — Plain text & rich HTML.
+  - **Code** — Auto-detects 50+ languages via `highlight.js`, renders syntax highlighting with 45+ selectable offline themes, and displays language badges with `devicon` logos.
+  - **Links** — URLs with async `<title>` & favicon preview (the only network call in the app) and toggleable tracking-parameter cleaning (`utm_*`, `fbclid`, `gclid`, `mc_eid`, `igshid`, etc.).
+  - **Files** — Single files, multi-file selections, or folders saved as one item showing counts, names, real Windows File Explorer / Material Icon Theme icons, and sizes; copying restores the full file list to the Windows clipboard.
+  - **Media** — Clipboard images (stored as PNG + thumbnails in `userData`) and image/video/audio files, including automatic first-frame video thumbnails extracted via `ffmpeg-static`.
+  - **Colors** — Detects 20+ formats (HEX, HEX8, RGB/RGBA, HSL/HSLA, HWB, OKLCH, OKLAB, CIE Lab, CIE LCH, CMYK, Display P3, XYZ, CSS Named colors, etc.) using `culori` with live swatches, configurable default copy format, and right-click **Copy as...** conversion.
+- **Fast, Customizable Keyboard-First UI**
+  - Fuzzy search (`fuse.js`) across text, filenames, URLs, titles, code languages, colors, and source apps — start typing anywhere in the panel.
+  - Show, hide, or solo individual columns, with responsive layout adaptation and per-column **List / Grid** toggles for Files, Media, and Colors.
+  - Light, Dark, and System themes, optional **Liquid Glass** styling, and adjustable font size.
+  - Smooth hover-intent (or instant **Alt + Hover**) large preview overlay for full text, highlighted code, full images, color formats, and file lists.
+  - **Pin** items to keep them at the top of their column and protect them from auto-pruning.
   - Right-click context menu: Copy, Copy as plain text, Copy as (colors), Pin/Unpin, Delete.
 - **Privacy Filters (run before saving)**
-  - Always skips API keys, tokens, JWTs, PEM private keys, and credential URLs (AWS, OpenAI, Anthropic, GitHub, Stripe, Google, Slack, etc.).
-  - Skips password-manager copies marked with `ExcludeClipboardContentFromMonitorProcessing`, `Clipboard Viewer Ignore`, or `CanIncludeInClipboardHistory`.
-  - Excluded Apps list (via `get-windows`) and Excluded URLs filter.
-  - One-click **Pause recording** from the tray.
+  - Always skips API keys, tokens, JWTs, PEM/OpenSSH/PGP private keys, and database credential URLs (AWS, OpenAI, Anthropic, GitHub, Stripe, Google, Slack, SendGrid, npm, HuggingFace, PyPI, DigitalOcean, etc.).
+  - Skips password-manager copies marked with `ExcludeClipboardContentFromMonitorProcessing`, `Clipboard Viewer Ignore`, or `CanIncludeInClipboardHistory` (`0`).
+  - Excluded Apps list (via `get-windows`, pre-populated with common password managers) and Excluded URLs filter with wildcard support.
+  - One-click **Pause recording** from the tray or panel menu.
 - **Local-First Free vs Premium Tiers (30-Day Full Trial)**
   - Starts with a **30-day full trial** with all Premium features unlocked.
   - **Free**: 50 items, code as plain text, basic colors (HEX/RGB), files & media combined in Files.
@@ -46,44 +48,52 @@ Download and run the latest Windows installer from Releases:
 
 | Shortcut | Action |
 | --- | --- |
-| `Ctrl+Shift+V` | Toggle ClipStack panel near cursor (configurable) |
+| `Ctrl+Shift+V` | Toggle Pebble panel near cursor (configurable) |
 | Type anything | Fuzzy search across clipboard items |
-| `↑` / `↓` (and `←` / `→` in Grid) | Navigate items |
+| `←` / `→` | Switch active column |
+| `↑` / `↓` | Navigate items in the active column |
 | `Enter` | Copy selected item back to clipboard & hide panel |
-| `Ctrl+0` | Switch to **All** tab |
-| `Ctrl+1` – `Ctrl+6` | Switch columns (Text, Code, Links, Files, Media, Colors) |
-| `Alt` + Hover | Large item preview overlay |
-| `Esc` | Close panel |
+| `Ctrl+1` – `Ctrl+7` | Jump directly to a visible column |
+| Hover / `Alt` + Hover | Large item preview overlay (instant when holding `Alt`) |
+| `Esc` | Close open menu or hide panel |
 
 ## Project Structure
 
 ```text
-src/
-├── main/
-│   ├── index.ts              # App lifecycle, IPC handlers, global hotkey
-│   ├── clipboard-watcher.ts  # 400ms poller, hashing, Windows FileNameW/FileDropList, copy-back
-│   ├── classifier.ts         # Code (highlight.js), Colors (culori), Links, Files, Media
-│   ├── database.ts           # SQLite (better-sqlite3) + PNG/thumbnail storage in userData
-│   ├── privacy.ts            # Secret regexes, password-manager formats, excluded apps/URLs
-│   ├── license.ts            # 30-day trial + offline HMAC license key verification
-│   ├── settings.ts           # Persistent settings.json + Windows login item
-│   ├── tray.ts               # System tray icon & menu
-│   └── windows.ts            # Frameless panel, Settings window, floating Toast window
-├── preload/
-│   └── index.ts              # Secure contextBridge API (contextIsolation: true)
-├── renderer/
-│   ├── index.html            # Main floating panel entry
-│   ├── settings.html         # Settings window entry
-│   ├── toast.html            # Floating "Copied" toast entry
-│   └── src/
-│       ├── App.tsx           # Panel UI, column tabs, Fuse.js search, keyboard nav
-│       ├── SettingsApp.tsx   # Settings window (General, Code Themes, Privacy, License)
-│       ├── ToastApp.tsx      # Non-focusable toast notification
-│       ├── components/       # ItemCard, ContextMenu, PreviewOverlay
-│       └── utils/            # Theme loader, highlight.js helper, formatting
-└── shared/
-    ├── types.ts              # Shared TypeScript interfaces
-    └── constants.ts          # Columns, 45+ code themes, tracking params, IPC channels
+.
+├── .github/workflows/
+│   └── release.yml               # Automated Windows NSIS installer build & GitHub Release
+├── scripts/
+│   ├── generate-icons.mjs        # App & tray icon generator
+│   └── generate-license-key.mjs  # Local offline HMAC license key generator
+├── src/
+│   ├── main/
+│   │   ├── index.ts              # App lifecycle, IPC handlers, global hotkey
+│   │   ├── clipboard-watcher.ts  # 400ms poller, hashing, Windows FileNameW/FileDropList, copy-back
+│   │   ├── classifier.ts         # Code (highlight.js), Colors (culori), Links, Files, Media
+│   │   ├── database.ts           # SQLite (better-sqlite3), PNG/video thumbnails (ffmpeg-static)
+│   │   ├── file-icons.ts         # Windows system icons, Material Icon Theme, Devicon logos
+│   │   ├── privacy.ts            # Secret regexes, password-manager formats, excluded apps/URLs
+│   │   ├── license.ts            # 30-day trial + offline HMAC license key verification
+│   │   ├── settings.ts           # Persistent settings.json + Windows login item
+│   │   ├── tray.ts               # System tray icon & context menu
+│   │   └── windows.ts            # Frameless panel, Settings window, floating Toast window
+│   ├── preload/
+│   │   └── index.ts              # Secure contextBridge API (contextIsolation: true)
+│   ├── renderer/
+│   │   ├── index.html            # Main floating panel entry
+│   │   ├── settings.html         # Settings window entry
+│   │   ├── toast.html            # Floating "Copied" toast entry
+│   │   └── src/
+│   │       ├── App.tsx           # 7-column board UI, Fuse.js search, keyboard navigation
+│   │       ├── SettingsApp.tsx   # Settings (General, Appearance, Colors, History, Shortcuts, Exclusions, License)
+│   │       ├── ToastApp.tsx      # Non-focusable toast notification
+│   │       ├── components/       # CompactRow, ItemCard, ContextMenu, PreviewOverlay
+│   │       └── utils/            # Theme loader, highlight.js helper, formatting
+│   └── shared/
+│       ├── types.ts              # Shared TypeScript interfaces
+│       └── constants.ts          # Columns, 45+ code themes, tracking params, IPC channels
+└── website/                      # Next.js 15 landing page for Pebble
 ```
 
 ## Setup & Development
@@ -105,7 +115,7 @@ npm install
 npm run dev
 ```
 
-ClipStack will launch in the Windows system tray. Press **Ctrl+Shift+V** (or click the tray icon) to open the panel.
+Pebble will launch in the Windows system tray. Press **Ctrl+Shift+V** (or click the tray icon) to open the panel.
 
 ### Typecheck & Build
 
@@ -116,7 +126,7 @@ npm run build
 
 ### Generate a Local Test License Key (Optional)
 
-To test offline Premium activation in **Settings → Plan & License**:
+To test offline Premium activation in **Settings → License**:
 
 ```bash
 node scripts/generate-license-key.mjs
@@ -135,3 +145,19 @@ To build an unpacked directory for quick local testing without packaging the NSI
 ```bash
 npm run dist:dir
 ```
+
+### Landing Page (`website/`)
+
+```bash
+cd website
+npm install
+npm run dev
+```
+
+## Releases
+
+Pushing a version tag matching `v*` (or running the workflow manually via `workflow_dispatch`) triggers [.github/workflows/release.yml](.github/workflows/release.yml) on `windows-latest`, which builds `dist/Pebble-Setup-*.exe` and publishes a GitHub Release automatically.
+
+## License
+
+MIT
