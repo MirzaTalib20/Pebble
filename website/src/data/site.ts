@@ -1,12 +1,21 @@
 export const DOWNLOAD_URL =
   'https://github.com/MirzaTalib20/Pebble/releases/latest/download/Pebble-Setup-1.0.0.exe'
 
+const VERCEL_SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : undefined
+
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || VERCEL_SITE_URL || 'https://pebbleclip.app'
+
 export const SITE_CONFIG = {
   name: 'Pebble',
   tagline: 'Everything you copy, sorted and ready.',
   description:
     'Pebble is a local-first clipboard manager for Windows 10 & 11. Automatically sorts everything you copy into Text, Code, Links, Files, Media, and Colors. 100% offline with zero accounts or analytics.',
-  url: 'https://pebbleclip.app',
+  url: SITE_URL,
   version: '1.0.0',
   downloadUrl: DOWNLOAD_URL
 } as const

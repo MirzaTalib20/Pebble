@@ -53,20 +53,38 @@ export const metadata: Metadata = {
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }]
   },
   manifest: '/site.webmanifest',
+  alternates: {
+    canonical: '/'
+  },
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: SITE_CONFIG.url,
+    url: '/',
     siteName: SITE_CONFIG.name,
     title: `${SITE_CONFIG.name} | Everything you copy, sorted and ready.`,
     description: SITE_CONFIG.description,
-    images: [{ url: '/og-image-1200x630.png', width: 1200, height: 630, alt: SITE_CONFIG.name }]
+    images: [
+      {
+        url: '/og-image-1200x630.png',
+        width: 1200,
+        height: 630,
+        type: 'image/png',
+        alt: `${SITE_CONFIG.name} | Everything you copy, sorted.`
+      }
+    ]
   },
   twitter: {
     card: 'summary_large_image',
     title: `${SITE_CONFIG.name} | Everything you copy, sorted and ready.`,
     description: SITE_CONFIG.description,
-    images: ['/twitter-card-1200x600.png']
+    images: [
+      {
+        url: '/twitter-card-1200x600.png',
+        width: 1200,
+        height: 600,
+        alt: `${SITE_CONFIG.name} | Everything you copy, sorted.`
+      }
+    ]
   },
   robots: {
     index: true,
