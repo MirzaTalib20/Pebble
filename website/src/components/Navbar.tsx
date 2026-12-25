@@ -9,7 +9,6 @@ import { ClipStackLogo } from './ClipStackLogo'
 const NAV_LINKS = [
   { label: 'Features', href: '#features' },
   { label: 'Privacy', href: '#privacy' },
-  { label: 'Pricing', href: '#pricing' },
   { label: 'FAQ', href: '#faq' }
 ]
 
@@ -41,21 +40,40 @@ export function Navbar() {
     }
   }, [isLight])
 
+  // Escape-to-close + background scroll lock while mobile drawer is open
+  useEffect(() => {
+    if (!mobileOpen) return
+
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [mobileOpen])
+
   return (
-    <header className="fixed left-4 right-4 top-4 z-50 mx-auto max-w-[1440px]">
+    <header className="safe-top-header fixed left-3 right-3 z-50 mx-auto max-w-[1440px] sm:left-4 sm:right-4">
       <nav
         aria-label="Primary navigation"
-        className="glass-nav relative flex h-16 items-center justify-between rounded-[36px] border border-border px-4 sm:px-5"
+        className="glass-nav relative flex h-16 items-center justify-between rounded-[36px] border border-border px-3 sm:px-5"
       >
         {/* Left: Logo */}
-        <a href="#" className="group flex items-center gap-2.5 rounded-full py-1 pr-2">
-          <motion.span
-            whileHover={{ rotate: -6, scale: 1.07 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 20 }}
-            className="inline-flex"
-          >
+        <a
+          href="#"
+          className="group flex min-h-[44px] items-center gap-2.5 rounded-full py-1 pr-2"
+        >
+          <span className="hover-scale-subtle inline-flex">
             <ClipStackLogo className="h-8 w-8 shrink-0 shadow-sm" />
-          </motion.span>
+          </span>
           <span className="font-display text-base font-bold tracking-tight text-text">
             Pebble
           </span>
@@ -67,7 +85,7 @@ export function Navbar() {
             <a
               key={link.href}
               href={link.href}
-              className="rounded-full px-4 py-1.5 text-sm font-medium text-muted transition-colors hover:bg-surface-2 hover:text-text"
+              className="inline-flex min-h-[44px] items-center rounded-full px-4 text-sm font-medium text-muted transition-colors hover:bg-surface-2 hover:text-text"
             >
               {link.label}
             </a>
@@ -80,7 +98,7 @@ export function Navbar() {
             type="button"
             onClick={() => setIsLight((v) => !v)}
             aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface/60 text-muted transition-colors hover:border-border-strong hover:text-text"
+            className="press-feedback flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface/60 text-muted transition-colors hover:border-border-strong hover:text-text"
           >
             {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
           </button>
@@ -88,20 +106,20 @@ export function Navbar() {
           <a
             href={DOWNLOAD_URL}
             download
-            className="inline-flex h-10 items-center gap-2 rounded-[20px] bg-text px-4 text-xs font-semibold text-bg transition-all hover:opacity-90 active:scale-[0.96]"
+            className="press-feedback inline-flex min-h-[44px] items-center gap-2 rounded-[22px] bg-text px-4 text-xs font-semibold text-bg transition-opacity duration-150 hover:opacity-90"
           >
             <Download className="h-3.5 w-3.5 stroke-[2.25]" aria-hidden="true" />
             Download
           </a>
         </div>
 
-        {/* Mobile actions */}
+        {/* Mobile actions (strict 44x44 tap targets) */}
         <div className="flex items-center gap-2 md:hidden">
           <button
             type="button"
             onClick={() => setIsLight((v) => !v)}
             aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted"
+            className="press-feedback flex h-11 w-11 items-center justify-center rounded-full border border-border text-muted"
           >
             {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
           </button>
@@ -109,12 +127,14 @@ export function Navbar() {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-text"
+            className="press-feedback inline-flex h-11 w-11 items-center justify-center rounded-full border border-border text-text"
           >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
+
         {/* Scroll progress bar hugging bottom of glass pill */}
         <motion.div
           aria-hidden="true"
@@ -123,38 +143,53 @@ export function Navbar() {
         />
       </nav>
 
-      {/* Mobile drawer */}
+      {/* Mobile backdrop + accessible slide/fade drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.98 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-2 rounded-[28px] border border-border bg-surface/95 p-4 shadow-2xl backdrop-blur-xl md:hidden"
-          >
-            <div className="flex flex-col gap-2">
-              {NAV_LINKS.map((link) => (
+          <>
+            <motion.div
+              aria-hidden="true"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setMobileOpen(false)}
+              className="fixed inset-0 -z-10 bg-black/45 backdrop-blur-sm md:hidden"
+            />
+            <motion.div
+              id="mobile-nav-drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mobile navigation"
+              initial={{ opacity: 0, transform: 'translateY(-10px) scale(0.98)' }}
+              animate={{ opacity: 1, transform: 'translateY(0px) scale(1)' }}
+              exit={{ opacity: 0, transform: 'translateY(-8px) scale(0.98)' }}
+              transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+              className="safe-bottom-pad mt-2 rounded-[28px] border border-border bg-surface/95 p-4 shadow-2xl backdrop-blur-xl md:hidden"
+            >
+              <div className="flex flex-col gap-1.5">
+                {NAV_LINKS.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex min-h-[44px] items-center rounded-xl px-4 text-base font-medium text-muted transition-colors hover:bg-surface-2 hover:text-text"
+                  >
+                    {link.label}
+                  </a>
+                ))}
                 <a
-                  key={link.href}
-                  href={link.href}
+                  href={DOWNLOAD_URL}
+                  download
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-xl px-3 py-2 text-sm font-medium text-muted hover:bg-surface-2 hover:text-text"
+                  className="press-feedback bg-yellow-grad mt-2 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[20px] px-4 text-sm font-semibold text-[#0a0a09]"
                 >
-                  {link.label}
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  Download for Windows
                 </a>
-              ))}
-              <a
-                href={DOWNLOAD_URL}
-                download
-                onClick={() => setMobileOpen(false)}
-                className="mt-2 inline-flex items-center justify-center gap-2 rounded-[20px] bg-yellow-grad px-4 py-2.5 text-sm font-semibold text-[#0a0a09]"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                Download for Windows
-              </a>
-            </div>
-          </motion.div>
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </header>

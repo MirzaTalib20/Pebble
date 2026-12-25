@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { motion } from 'framer-motion'
+import { MobileCarousel } from './MobileCarousel'
 import { Reveal } from './Reveal'
 
 function PixelShieldIcon() {
@@ -69,7 +69,7 @@ const PILLARS = [
     icon: PixelKeyBlockIcon,
     title: 'Passwords & API keys filtered',
     description:
-      'Always skips AWS, OpenAI, Anthropic, GitHub, Stripe, Google, Slack keys, JWTs, and private keys—plus Windows password-manager markers from 1Password, Bitwarden, and KeePassXC.'
+      'Always skips AWS, OpenAI, Anthropic, GitHub, Stripe, Google, Slack keys, JWTs, and private keys, plus Windows password-manager markers from 1Password, Bitwarden, and KeePassXC.'
   },
   {
     icon: PixelAppFilterIcon,
@@ -81,50 +81,51 @@ const PILLARS = [
 
 export function Privacy() {
   return (
-    <section id="privacy" aria-labelledby="privacy-heading" className="py-20 sm:py-28">
-      <div className="mx-auto max-w-[1250px] px-4 sm:px-6">
-        <Reveal className="mb-12 max-w-2xl">
+    <section id="privacy" aria-labelledby="privacy-heading" className="section-shell">
+      <div className="section-inner">
+        <Reveal className="mb-10 max-w-2xl sm:mb-12">
           <span className="inline-flex rounded-full border border-primary-500/30 bg-primary-500/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
             Privacy by default
           </span>
           <h2
             id="privacy-heading"
-            className="mt-4 font-display text-[clamp(2rem,5vw,3.5rem)] font-bold leading-[1.05] tracking-[-0.03em] text-text"
+            className="mt-4 font-display text-[clamp(1.4rem,4.5vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.03em] text-text"
           >
             Your clipboard stays on your PC.
           </h2>
-          <p className="mt-4 text-base text-muted">
+          <p className="mt-4 text-sm text-muted sm:text-base">
             Every filter runs locally before anything is written to disk. Nothing ever leaves your
             machine.
           </p>
         </Reveal>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {PILLARS.map((pillar, i) => {
-            const Icon = pillar.icon
-            return (
-              <Reveal key={pillar.title} delay={i * 0.08}>
-                <motion.div
-                  whileHover={{ y: -5 }}
-                  transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-                  className="group flex h-full flex-col rounded-[28px] border border-border bg-surface p-7 pt-10 transition-colors hover:border-primary-500/40"
+        <Reveal staggerChildren>
+          <MobileCarousel
+            itemCount={PILLARS.length}
+            label="Privacy pillars"
+            desktopGridClassName="md:grid-cols-3 md:gap-6"
+          >
+            {PILLARS.map((pillar) => {
+              const Icon = pillar.icon
+              return (
+                <div
+                  key={pillar.title}
+                  data-carousel-slide
+                  data-reveal-item
+                  className="mobile-carousel-slide group flex h-full flex-col rounded-[28px] border border-border bg-surface p-6 pt-8 transition-colors hover:border-primary-500/40 sm:p-7 sm:pt-10"
                 >
-                  <motion.div
-                    whileHover={{ scale: 1.08, rotate: -3 }}
-                    transition={{ type: 'spring', stiffness: 360, damping: 18 }}
-                    className="mb-7 w-fit"
-                  >
+                  <div className="hover-scale-subtle mb-6 w-fit sm:mb-7">
                     <Icon />
-                  </motion.div>
+                  </div>
                   <h3 className="font-display text-xl font-bold tracking-tight text-text">
                     {pillar.title}
                   </h3>
                   <p className="mt-3 text-sm leading-relaxed text-muted">{pillar.description}</p>
-                </motion.div>
-              </Reveal>
-            )
-          })}
-        </div>
+                </div>
+              )
+            })}
+          </MobileCarousel>
+        </Reveal>
       </div>
     </section>
   )

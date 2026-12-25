@@ -26,12 +26,13 @@ const jetbrainsMono = JetBrains_Mono({
 export const viewport: Viewport = {
   themeColor: '#0a0a09',
   width: 'device-width',
-  initialScale: 1
+  initialScale: 1,
+  viewportFit: 'cover'
 }
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.url),
-  title: `${SITE_CONFIG.name} — Local-First Clipboard Manager for Windows`,
+  title: `${SITE_CONFIG.name} | Local-First Clipboard Manager for Windows`,
   description: SITE_CONFIG.description,
   keywords: [
     'Windows clipboard manager',
@@ -57,13 +58,13 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: SITE_CONFIG.url,
     siteName: SITE_CONFIG.name,
-    title: `${SITE_CONFIG.name} — Everything you copy, sorted and ready.`,
+    title: `${SITE_CONFIG.name} | Everything you copy, sorted and ready.`,
     description: SITE_CONFIG.description,
     images: [{ url: '/og-image-1200x630.png', width: 1200, height: 630, alt: SITE_CONFIG.name }]
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${SITE_CONFIG.name} — Everything you copy, sorted and ready.`,
+    title: `${SITE_CONFIG.name} | Everything you copy, sorted and ready.`,
     description: SITE_CONFIG.description,
     images: ['/twitter-card-1200x600.png']
   },

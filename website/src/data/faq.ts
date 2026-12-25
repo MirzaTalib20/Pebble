@@ -7,7 +7,7 @@ export const FAQ_DATA: FaqItem[] = [
   {
     question: 'Does Pebble work completely offline?',
     answer:
-      'Yes. Pebble is built local-first—clipboard capture, SQLite history, syntax highlighting, color conversion, fuzzy search, and license key verification all run 100% offline. The only optional network request is fetching page titles and favicons for copied links.'
+      'Yes. Pebble is built local-first. Clipboard capture, SQLite history, syntax highlighting, color conversion, fuzzy search, and license key verification all run 100% offline. The only optional network request is fetching page titles and favicons for copied links.'
   },
   {
     question: 'Where is my clipboard data stored?',
@@ -17,7 +17,7 @@ export const FAQ_DATA: FaqItem[] = [
   {
     question: 'Does Pebble auto-paste into other apps?',
     answer:
-      'No. Pebble never simulates keystrokes or injects input into other windows. When you click an item or press Enter, it writes that item back to the Windows clipboard in its original format, shows a small "Copied" toast, and hides the panel—then you paste manually with Ctrl+V.'
+      'No. Pebble never simulates keystrokes or injects input into other windows. When you click an item or press Enter, it writes that item back to the Windows clipboard in its original format, shows a small "Copied" toast, and hides the panel so you can paste manually with Ctrl+V.'
   },
   {
     question: 'Which versions of Windows are supported?',
@@ -32,7 +32,7 @@ export const FAQ_DATA: FaqItem[] = [
   {
     question: 'Is there a monthly subscription?',
     answer:
-      'Never. Every download starts with a full 30-day free trial of all Premium features. After that, you can keep using the Free tier forever or unlock Premium with a single one-time payment ($6.99)—no recurring fees and no account required.'
+      'Never. Every download starts with a full 30-day free trial of all Premium features. After that, you can keep using the Free tier forever or unlock Premium with a single one-time payment ($6.99), with no recurring fees and no account required.'
   },
   {
     question: 'How is Pebble different from Windows built-in Win+V?',

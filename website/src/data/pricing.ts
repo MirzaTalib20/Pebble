@@ -35,7 +35,7 @@ export const PRICING_TIERS: PricingTier[] = [
     name: 'Premium',
     price: '$6.99',
     cadence: 'One-time payment · Lifetime license',
-    description: 'Unlock all six columns, power-user tools, and the full privacy suite—no subscription.',
+    description: 'Unlock all six columns, power-user tools, and the full privacy suite with no subscription.',
     highlighted: true,
     badge: 'Most Popular',
     cta: 'Start 30-Day Free Trial',

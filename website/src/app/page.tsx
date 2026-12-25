@@ -1,5 +1,7 @@
 import React from 'react'
+import { ClipboardComparisonVideo } from '@/components/ClipboardComparisonVideo'
 import { ColumnsStrip } from '@/components/ColumnsStrip'
+import { EditorialStatement } from '@/components/EditorialStatement'
 import { Faq } from '@/components/Faq'
 import { Features } from '@/components/Features'
 import { FinalCta } from '@/components/FinalCta'
@@ -7,7 +9,7 @@ import { Footer } from '@/components/Footer'
 import { Hero } from '@/components/Hero'
 import { Navbar } from '@/components/Navbar'
 import { Privacy } from '@/components/Privacy'
-import { Pricing } from '@/components/Pricing'
+import { WhyPebbleMatters } from '@/components/WhyPebbleMatters'
 import { WorthyMentions } from '@/components/WorthyMentions'
 
 export default function HomePage() {
@@ -24,11 +26,13 @@ export default function HomePage() {
 
       <main id="main-content">
         <Hero />
+        <ClipboardComparisonVideo />
         <ColumnsStrip />
+        <EditorialStatement />
         <Features />
         <WorthyMentions />
         <Privacy />
-        <Pricing />
+        <WhyPebbleMatters />
         <Faq />
         <FinalCta />
       </main>

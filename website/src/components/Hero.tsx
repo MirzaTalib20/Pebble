@@ -251,7 +251,7 @@ export function Hero() {
     `${mobileTab === id ? 'flex' : 'hidden'} xl:flex flex-col gap-2.5 p-4 xl:p-3.5`
 
   return (
-    <section className="hero-prism-bg relative overflow-hidden pt-24 pb-14 transition-colors duration-300 sm:pt-32 sm:pb-20 lg:pt-36 lg:pb-24">
+    <section className="hero-prism-bg relative flex min-h-[100svh] flex-col justify-center overflow-x-clip pt-[calc(5.5rem+env(safe-area-inset-top,0px))] pb-14 transition-colors duration-300 sm:pt-32 sm:pb-20 lg:pt-36 lg:pb-24">
       {/* Crisp fine-grain dithered dot matrix + cursor-reactive curvy flow lines */}
       <div aria-hidden="true" className="hero-dither-overlay pointer-events-none absolute inset-0" />
       <HeroFlowLines />
@@ -308,7 +308,7 @@ export function Hero() {
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 exit={prefersReduced ? undefined : { opacity: 0, y: -12, filter: 'blur(8px)' }}
                 transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-                className="flex max-w-full flex-wrap items-center justify-center gap-3 font-display text-[clamp(1.75rem,8vw,5.75rem)] font-bold leading-[1.02] tracking-[-0.04em] text-text sm:flex-nowrap sm:gap-5"
+                className="flex max-w-full flex-wrap items-center justify-center gap-3 font-display text-[clamp(1.75rem,6vw,5.25rem)] font-bold leading-[1.05] tracking-[-0.04em] text-text sm:flex-nowrap sm:gap-5"
               >
                 {activeHero.swatch && (
                   <span
@@ -349,7 +349,7 @@ export function Hero() {
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search interactive Pebble mockup"
               placeholder="Search"
-              className="w-full bg-transparent text-sm text-text placeholder:text-subtle focus:outline-none sm:text-base lg:text-lg"
+              className="min-h-[44px] w-full bg-transparent text-base text-text placeholder:text-subtle focus:outline-none sm:text-base lg:text-lg"
             />
 
             <div
@@ -362,11 +362,11 @@ export function Hero() {
                 onClick={() => toggleAllViews('list')}
                 aria-pressed={!isAnyGrid}
                 title="List view"
-                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
+                className={`press-feedback inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-lg px-2.5 text-xs font-medium transition-colors sm:min-h-[36px] sm:min-w-0 sm:px-2.5 sm:text-[11px] ${
                   !isAnyGrid ? 'bg-surface text-text shadow-sm' : 'text-subtle hover:text-text'
                 }`}
               >
-                <List className="h-3.5 w-3.5" aria-hidden="true" />
+                <List className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">List</span>
               </button>
               <button
@@ -374,11 +374,11 @@ export function Hero() {
                 onClick={() => toggleAllViews('grid')}
                 aria-pressed={isAnyGrid}
                 title="Grid view"
-                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
+                className={`press-feedback inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-lg px-2.5 text-xs font-medium transition-colors sm:min-h-[36px] sm:min-w-0 sm:px-2.5 sm:text-[11px] ${
                   isAnyGrid ? 'bg-surface text-text shadow-sm' : 'text-subtle hover:text-text'
                 }`}
               >
-                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                <LayoutGrid className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Grid</span>
               </button>
             </div>
@@ -392,7 +392,7 @@ export function Hero() {
           <div
             role="tablist"
             aria-label="Preview clipboard columns"
-            className="flex items-center gap-1.5 overflow-x-auto border-b border-border px-3 py-2.5 xl:hidden"
+            className="no-scrollbar flex items-center gap-2 overflow-x-auto border-b border-border px-3 py-2 xl:hidden"
           >
             {MOBILE_TABS.map((tab) => {
               const active = mobileTab === tab.id
@@ -403,7 +403,7 @@ export function Hero() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setMobileTab(tab.id)}
-                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                  className={`press-feedback min-h-[44px] shrink-0 rounded-full px-4 text-xs font-medium transition-colors ${
                     active
                       ? 'bg-yellow-grad text-[#0a0a09]'
                       : 'bg-surface-2 text-muted hover:text-text'
@@ -842,7 +842,7 @@ export function Hero() {
                   className="h-3.5 w-3.5 shrink-0 text-emerald-500 dark:text-emerald-400"
                   aria-hidden="true"
                 />
-                <span className="truncate">Copied {copiedToast} — paste with Ctrl+V</span>
+                <span className="truncate">Copied {copiedToast}. Paste with Ctrl+V</span>
               </motion.div>
             )}
           </AnimatePresence>
@@ -854,11 +854,11 @@ export function Hero() {
             Everything you copy on Windows, sorted into Text, Code, Links, Files, Media and Colors.
             Press <kbd className="kbd-key mx-0.5 font-mono">Ctrl+Shift+V</kbd> and find it fast.
           </p>
-          <div className="mt-2 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
-            <PixelButton label="Download for Windows" className="w-full sm:w-auto" />
+          <div className="mt-2 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
+            <PixelButton label="Download for Windows" className="min-h-[48px] w-full sm:w-auto" />
             <a
               href="#features"
-              className="inline-flex w-full items-center justify-center rounded-[20px] border border-border bg-surface px-5 py-3.5 text-sm font-semibold text-text transition-colors hover:border-border-strong hover:bg-surface-2 sm:w-auto"
+              className="press-feedback inline-flex min-h-[48px] w-full items-center justify-center rounded-[20px] border border-border bg-surface px-5 py-3 text-sm font-semibold text-text transition-colors hover:border-border-strong hover:bg-surface-2 sm:w-auto"
             >
               See features
             </a>

@@ -61,7 +61,7 @@ const MENTIONS: MentionItem[] = [
       <>
         Summon the panel near your cursor with{' '}
         <kbd className="kbd-key mx-0.5 font-mono text-[10.5px]">Ctrl+Shift+V</kbd>, jump columns
-        with <kbd className="kbd-key mx-0.5 font-mono text-[10.5px]">Ctrl+1–6</kbd>, and hit Enter
+        with <kbd className="kbd-key mx-0.5 font-mono text-[10.5px]">Ctrl+1-6</kbd>, and hit Enter
         to copy back without auto-paste surprises.
       </>
     ),
@@ -78,7 +78,7 @@ const MENTIONS: MentionItem[] = [
     description: (
       <>
         Flip between a dense scannable list for text and code or a visual grid for screenshots,
-        colors, and media — in a resizable window that remembers its size.
+        colors, and media, in a resizable window that remembers its size.
       </>
     ),
     imageSlug: '03-list-grid',
@@ -128,7 +128,7 @@ const MENTIONS: MentionItem[] = [
     title: '45+ bundled syntax themes',
     description: (
       <>
-        Pick from GitHub Dark, Tokyo Night, Nord, Monokai, Dracula, and dozens more — every
+        Pick from GitHub Dark, Tokyo Night, Nord, Monokai, Dracula, and dozens more. Every
         highlight.js stylesheet ships offline inside the app.
       </>
     ),
@@ -185,8 +185,8 @@ export function WorthyMentions() {
   }
 
   return (
-    <section aria-labelledby="worthy-mentions-heading" className="py-20 sm:py-28">
-      <div className="mx-auto max-w-[1250px] px-4 sm:px-6">
+    <section aria-labelledby="worthy-mentions-heading" className="section-shell">
+      <div className="section-inner">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Sticky Editorial Intro + Live Full-Size Preview Stage */}
           <Reveal className="lg:col-span-5">
@@ -198,21 +198,21 @@ export function WorthyMentions() {
 
               <h2
                 id="worthy-mentions-heading"
-                className="mt-4 font-display text-[clamp(2rem,4.2vw,3.15rem)] font-bold leading-[1.04] tracking-[-0.035em] text-text"
+                className="mt-4 font-display text-[clamp(1.4rem,4.5vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.03em] text-text"
               >
                 Worthy mentions.
               </h2>
 
               <p className="mt-3.5 text-sm leading-relaxed text-muted sm:text-base">
-                The quiet Windows-native touches you don&apos;t have to configure — built into
+                The quiet Windows-native touches you don&apos;t have to configure, built into
                 Pebble so everyday copy-paste stays effortless.
               </p>
 
-              {/* Category Filter Pills */}
+              {/* Horizontally Scrollable Single-Row Category Filter Pills (44px tall) */}
               <div
                 role="tablist"
                 aria-label="Filter worthy mentions by category"
-                className="mt-5 flex flex-wrap gap-1.5"
+                className="no-scrollbar mt-5 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1"
               >
                 {CATEGORIES.map((cat) => {
                   const active = category === cat.id
@@ -223,7 +223,7 @@ export function WorthyMentions() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => handleCategoryChange(cat.id)}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] ${
+                      className={`press-feedback min-h-[44px] shrink-0 rounded-full border px-4 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
                         active
                           ? 'border-primary-500/50 bg-primary-500/15 text-accent'
                           : 'border-border bg-surface text-muted hover:border-border-strong hover:text-text'

@@ -15,6 +15,14 @@
   --color-primary-500: #facc15;
   --color-primary-600: #fde047;
   --color-accent: #facc15;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --section-px: clamp(1rem, 4.5vw, 3rem);
+  --section-py: clamp(3rem, 7vw, 6rem);
+  --text-display: clamp(1.75rem, 6vw, 3.25rem);
+  --text-section: clamp(1.4rem, 4.5vw, 2.5rem);
+  --text-body: clamp(0.95rem, 1.1vw, 1.0625rem);
 }
 
 html.light {
@@ -33,26 +41,44 @@ html.light {
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    background-color: var(--color-bg);
-    color: var(--color-text);
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    overflow-x: clip;
   }
 
   body {
     background-color: var(--color-bg);
     color: var(--color-text);
+    font-size: var(--text-body);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    overflow-x: clip;
     background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
     background-size: 6px 6px;
+  }
+
+  /* Prevent iOS Safari automatic zoom on input focus */
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1rem);
+  }
+
+  img,
+  picture,
+  video {
+    max-width: 100%;
+  }
+
+  img {
+    height: auto;
   }
 
   html.light body {
@@ -227,12 +253,14 @@ html.light .hero-dither-overlay {
   }
 }
 
-/* Outlined giant footer watermark */
+/* Outlined giant footer watermark with graceful bottom fade */
 .footer-watermark {
   color: transparent;
-  -webkit-text-stroke: 1px var(--color-border-strong);
+  -webkit-text-stroke: 1.25px var(--color-border-strong);
   user-select: none;
   pointer-events: none;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 15%, rgba(0, 0, 0, 0.12) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 15%, rgba(0, 0, 0, 0.12) 100%);
 }
 
 /* Keyboard keycap styling */
@@ -250,4 +278,97 @@ html.light .hero-dither-overlay {
   border-bottom-width: 2px;
   border-radius: 0.45rem;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28);
+}
+
+/* Pointer-gated hover motion (prevents sticky hover transforms on touch devices) */
+@media (hover: hover) and (pointer: fine) {
+  .hover-scale-subtle {
+    transition: transform 160ms var(--ease-out);
+  }
+  .hover-scale-subtle:hover {
+    transform: scale(1.03);
+  }
+}
+
+.press-feedback {
+  transition: transform 160ms var(--ease-out);
+}
+.press-feedback:active {
+  transform: scale(0.97);
+}
+
+/* Consistent responsive section rhythm & clip guardrail (preserves position: sticky) */
+.section-shell {
+  overflow-x: clip;
+  padding-block: var(--section-py);
+}
+
+.section-inner {
+  margin-inline: auto;
+  max-width: 1250px;
+  padding-inline: var(--section-px);
+}
+
+/* Horizontal swipe rails & filter bars without visible scrollbars */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Mobile horizontal swipe carousel with 1.12 visible cards so next card peeks in */
+.mobile-carousel-track {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--section-px);
+  padding-inline: var(--section-px);
+  margin-inline: calc(var(--section-px) * -1);
+  padding-bottom: 0.75rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+.mobile-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+.mobile-carousel-slide {
+  flex: 0 0 84%;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 768px) {
+  .mobile-carousel-track {
+    display: grid;
+    overflow-x: visible;
+    scroll-snap-type: none;
+    padding-inline: 0;
+    margin-inline: 0;
+    padding-bottom: 0;
+  }
+  .mobile-carousel-slide {
+    flex: initial;
+    scroll-snap-align: none;
+  }
+}
+
+/* Safe-area header & drawer helpers */
+.safe-top-header {
+  top: calc(0.75rem + env(safe-area-inset-top, 0px));
+}
+.safe-bottom-pad {
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press-feedback:active {
+    transform: none;
+  }
+  .hover-scale-subtle:hover {
+    transform: none;
+  }
 }

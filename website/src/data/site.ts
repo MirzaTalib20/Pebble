@@ -5,7 +5,7 @@ export const SITE_CONFIG = {
   name: 'Pebble',
   tagline: 'Everything you copy, sorted and ready.',
   description:
-    'Pebble is a local-first clipboard manager for Windows 10 & 11. Automatically sorts everything you copy into Text, Code, Links, Files, Media, and Colors—100% offline with zero accounts or analytics.',
+    'Pebble is a local-first clipboard manager for Windows 10 & 11. Automatically sorts everything you copy into Text, Code, Links, Files, Media, and Colors. 100% offline with zero accounts or analytics.',
   url: 'https://pebbleclip.app',
   version: '1.0.0',
   downloadUrl: DOWNLOAD_URL
@@ -44,7 +44,7 @@ export const COLUMNS_DATA: ColumnItem[] = [
   {
     id: 'files',
     name: 'Files',
-    description: 'One file, twenty files, or a whole folder—saved as one clean card.',
+    description: 'One file, twenty files, or a whole folder, saved as one clean card.',
     shortcut: 'Ctrl+4',
     accent: 'text-amber-400 bg-amber-500/15 border-amber-500/30'
   },
@@ -58,7 +58,7 @@ export const COLUMNS_DATA: ColumnItem[] = [
   {
     id: 'colors',
     name: 'Colors',
-    description: 'Swatches for 20+ formats—convert HEX, RGB, OKLCH, or CMYK in one click.',
+    description: 'Swatches for 20+ formats. Convert HEX, RGB, OKLCH, or CMYK in one click.',
     shortcut: 'Ctrl+6',
     accent: 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30'
   }

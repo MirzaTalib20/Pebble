@@ -10,14 +10,14 @@ export function Faq() {
   const [openIndex, setOpenIndex] = useState<number | null>(0)
 
   return (
-    <section id="faq" aria-labelledby="faq-heading" className="py-20 sm:py-28">
-      <div className="mx-auto max-w-[1250px] px-4 sm:px-6">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-[0.75fr_1.25fr] md:gap-20">
+    <section id="faq" aria-labelledby="faq-heading" className="section-shell">
+      <div className="section-inner">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-[0.75fr_1.25fr] md:gap-20">
           {/* Sticky Left Header */}
           <Reveal className="md:sticky md:top-28 md:self-start">
             <h2
               id="faq-heading"
-              className="font-display text-[clamp(2.25rem,5vw,3.5rem)] font-bold leading-[1.05] tracking-[-0.03em] text-text"
+              className="font-display text-[clamp(1.4rem,4.5vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.03em] text-text"
             >
               FAQ
             </h2>
@@ -27,10 +27,10 @@ export function Faq() {
             <p className="mt-6 text-sm text-subtle">
               Still have a question? Email{' '}
               <a
-                href="mailto:hello@pebbleclip.app"
+                href="mailto:contact.wearefloo@gmail.com"
                 className="text-text underline decoration-accent/60 underline-offset-4 transition-colors hover:text-accent"
               >
-                hello@pebbleclip.app
+                contact.wearefloo@gmail.com
               </a>
             </p>
           </Reveal>
@@ -56,9 +56,9 @@ export function Faq() {
                         aria-expanded={isOpen}
                         aria-controls={panelId}
                         onClick={() => setOpenIndex(isOpen ? null : idx)}
-                        className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-surface-2/40"
+                        className="flex min-h-[56px] w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-surface-2/40 sm:px-6 sm:py-5"
                       >
-                        <span className="flex items-baseline gap-4">
+                        <span className="flex items-baseline gap-3 sm:gap-4">
                           <span className="font-mono text-[11px] tabular-nums text-subtle">
                             {num}
                           </span>
@@ -68,7 +68,7 @@ export function Faq() {
                         </span>
 
                         <span
-                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ${
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-[transform,border-color,color] duration-200 ${
                             isOpen
                               ? 'rotate-45 border-accent text-accent'
                               : 'border-border-strong text-subtle'
