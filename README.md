@@ -1,13 +1,132 @@
-# Pebble
+<div align="center">
 
-**Pebble** is a local-first Windows desktop clipboard manager built with **Electron + React + TypeScript + Vite + Tailwind CSS** (`electron-vite`). All backend logic runs in Electron's main process with Node.js (no Rust), and all history stays locally on your PC in SQLite — no accounts, no cloud sync, no analytics.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="website/public/logo-horizontal-dark-bg.png" />
+  <source media="(prefers-color-scheme: light)" srcset="website/public/logo-horizontal.png" />
+  <img alt="Pebble" src="website/public/logo-horizontal.png" width="320" />
+</picture>
+
+### Everything you copy, sorted and ready.
+
+A local-first Windows desktop clipboard manager built with **Electron, React, TypeScript, and SQLite**.  
+No accounts. No cloud sync. No analytics.
+
+<p>
+  <a href="https://github.com/MirzaTalib20/Pebble/releases/latest">
+    <img src="https://img.shields.io/github/v/release/MirzaTalib20/Pebble?style=for-the-badge&color=34d399&label=Release" alt="Latest Release" />
+  </a>
+  <a href="https://github.com/MirzaTalib20/Pebble/releases">
+    <img src="https://img.shields.io/github/downloads/MirzaTalib20/Pebble/total?style=for-the-badge&color=38bdf8&label=Downloads" alt="Total Downloads" />
+  </a>
+  <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 10 / 11" />
+  <a href="#license">
+    <img src="https://img.shields.io/badge/License-MIT-a78bfa?style=for-the-badge" alt="MIT License" />
+  </a>
+</p>
+
+<p>
+  <a href="https://github.com/MirzaTalib20/Pebble/releases/latest/download/Pebble-Setup-1.0.0.exe"><strong>Download for Windows</strong></a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://github.com/MirzaTalib20/Pebble/releases/latest">All Releases</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#highlights">Highlights</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#features">Features</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#keyboard-shortcuts">Shortcuts</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#setup--development">Development</a>
+</p>
+
+<br />
+
+<img src="website/public/og-image-1200x630.png" alt="Pebble — Everything you copy, sorted. Clipboard manager for Windows" width="840" />
+
+</div>
+
+---
 
 ## Direct Install (Windows 10 / 11)
 
-Download and run the latest Windows installer from Releases:
+Download and run the latest Windows installer from GitHub Releases:
 
 - **Direct installer:** [Download Pebble-Setup-1.0.0.exe](https://github.com/MirzaTalib20/Pebble/releases/latest/download/Pebble-Setup-1.0.0.exe)
 - **All releases:** [GitHub Releases](https://github.com/MirzaTalib20/Pebble/releases/latest)
+
+All backend logic runs in Electron's main process with Node.js (no Rust), and all clipboard history stays locally on your PC in SQLite.
+
+---
+
+## Highlights
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="website/public/images/worthy-mentions/png/02-hotkey.png" alt="Global Hotkey and Keyboard Shortcuts" />
+      <br />
+      <strong>Instant Global Hotkey</strong>
+      <br />
+      <sub>Press <code>Ctrl+Shift+V</code> anywhere to summon Pebble right beside your cursor.</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="website/public/images/worthy-mentions/png/06-syntax-themes.png" alt="Syntax Highlighting and Offline Themes" />
+      <br />
+      <strong>50+ Languages &amp; 45+ Offline Themes</strong>
+      <br />
+      <sub>Automatic language detection with syntax highlighting and Devicon badges.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="website/public/images/worthy-mentions/png/03-list-grid.png" alt="List and Grid Views for Media, Files and Colors" />
+      <br />
+      <strong>Flexible List &amp; Grid Views</strong>
+      <br />
+      <sub>Switch between compact lists and visual grids for Media, Files, and Colors.</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="website/public/images/worthy-mentions/png/05-alt-peek.png" alt="Alt plus Hover Preview Overlay" />
+      <br />
+      <strong>Instant <code>Alt + Hover</code> Peek</strong>
+      <br />
+      <sub>Inspect full images, code snippets, file lists, and color formats without leaving the board.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="website/public/images/worthy-mentions/png/04-tracker-stripping.png" alt="Automatic Link Tracker Stripping" />
+      <br />
+      <strong>Clean Links Automatically</strong>
+      <br />
+      <sub>Strips <code>utm_*</code>, <code>fbclid</code>, <code>gclid</code>, and other tracking parameters on copy.</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="website/public/images/worthy-mentions/png/01-passwords-api-keys.png" alt="Privacy Filters for Passwords and API Keys" />
+      <br />
+      <strong>Privacy-First Filtering</strong>
+      <br />
+      <sub>Never saves password-manager copies, API keys, JWTs, private keys, or excluded apps.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 7-Column Auto-Classified Board
+
+Everything you copy lands in **History** and is automatically sorted into its own dedicated column:
+
+| Column | What it captures |
+| --- | --- |
+| **History** | Chronological stream of all recent clipboard items across every type. |
+| **Text** | Plain text and rich HTML snippets, searchable in milliseconds. |
+| **Code** | Auto-detects 50+ languages via `highlight.js`, renders syntax highlighting with 45+ selectable offline themes, and shows `devicon` language badges. |
+| **Links** | URLs with async `<title>` & favicon previews (the only network call in the app) and toggleable tracking-parameter cleaning (`utm_*`, `fbclid`, `gclid`, `mc_eid`, `igshid`, etc.). |
+| **Files** | Single files, multi-file selections, or folders saved as one card showing counts, names, real Windows File Explorer / Material Icon Theme icons, and sizes; copying restores the full file list to the Windows clipboard. |
+| **Media** | Clipboard images (stored as PNG + thumbnails in `userData`) and image/video/audio files, including automatic first-frame video thumbnails extracted via `ffmpeg-static`. |
+| **Colors** | Detects 20+ formats (HEX, HEX8, RGB/RGBA, HSL/HSLA, HWB, OKLCH, OKLAB, CIE Lab, CIE LCH, CMYK, Display P3, XYZ, CSS Named colors, etc.) using `culori` with live swatches, configurable default copy format, and right-click **Copy as...** conversion. |
+
+---
 
 ## Features
 
@@ -19,14 +138,6 @@ Download and run the latest Windows installer from Releases:
   - Captures plain text, HTML, images (`clipboard.readImage`), and Windows files/folders (`FileNameW` / `.NET FileDropList`).
   - Deduplicates via SHA-256 hashing and bumps repeated copies to the top.
   - **No auto-paste**: picking an item writes it back to the system clipboard in its original format, shows a subtle **Copied** toast, and hides the panel so you paste manually with `Ctrl+V`. Self-writes are ignored by the watcher and simply bump the existing item to the top.
-- **7-Column Multi-Column Board (History + 6 Auto-Classified Columns)**
-  - **History** — Chronological stream of all recent clipboard items across every type.
-  - **Text** — Plain text & rich HTML.
-  - **Code** — Auto-detects 50+ languages via `highlight.js`, renders syntax highlighting with 45+ selectable offline themes, and displays language badges with `devicon` logos.
-  - **Links** — URLs with async `<title>` & favicon preview (the only network call in the app) and toggleable tracking-parameter cleaning (`utm_*`, `fbclid`, `gclid`, `mc_eid`, `igshid`, etc.).
-  - **Files** — Single files, multi-file selections, or folders saved as one item showing counts, names, real Windows File Explorer / Material Icon Theme icons, and sizes; copying restores the full file list to the Windows clipboard.
-  - **Media** — Clipboard images (stored as PNG + thumbnails in `userData`) and image/video/audio files, including automatic first-frame video thumbnails extracted via `ffmpeg-static`.
-  - **Colors** — Detects 20+ formats (HEX, HEX8, RGB/RGBA, HSL/HSLA, HWB, OKLCH, OKLAB, CIE Lab, CIE LCH, CMYK, Display P3, XYZ, CSS Named colors, etc.) using `culori` with live swatches, configurable default copy format, and right-click **Copy as...** conversion.
 - **Fast, Customizable Keyboard-First UI**
   - Fuzzy search (`fuse.js`) across text, filenames, URLs, titles, code languages, colors, and source apps — start typing anywhere in the panel.
   - Show, hide, or solo individual columns, with responsive layout adaptation and per-column **List / Grid** toggles for Files, Media, and Colors.
@@ -44,6 +155,8 @@ Download and run the latest Windows installer from Releases:
   - **Free**: 50 items, code as plain text, basic colors (HEX/RGB), files & media combined in Files.
   - **Premium**: 200 items, dedicated Code & Media columns, 20+ color formats, password-manager filtering, pinned items, excluded apps/URLs. Verified 100% offline.
 
+---
+
 ## Keyboard Shortcuts
 
 | Shortcut | Action |
@@ -56,6 +169,17 @@ Download and run the latest Windows installer from Releases:
 | `Ctrl+1` – `Ctrl+7` | Jump directly to a visible column |
 | Hover / `Alt` + Hover | Large item preview overlay (instant when holding `Alt`) |
 | `Esc` | Close open menu or hide panel |
+
+---
+
+## Tech Stack
+
+- **Desktop & Build:** Electron, `electron-vite`, `electron-builder` (NSIS Windows installer)
+- **Frontend:** React 19, TypeScript, Tailwind CSS, Lucide Icons
+- **Storage & Processing:** SQLite (`better-sqlite3`), `fuse.js`, `highlight.js`, `culori`, `ffmpeg-static`, `get-windows`, `devicon`, `material-icon-theme`
+- **Landing Page:** Next.js 15 (`website/`)
+
+---
 
 ## Project Structure
 
@@ -95,6 +219,8 @@ Download and run the latest Windows installer from Releases:
 │       └── constants.ts          # Columns, 45+ code themes, tracking params, IPC channels
 └── website/                      # Next.js 15 landing page for Pebble
 ```
+
+---
 
 ## Setup & Development
 
@@ -153,6 +279,8 @@ cd website
 npm install
 npm run dev
 ```
+
+---
 
 ## Releases
 
