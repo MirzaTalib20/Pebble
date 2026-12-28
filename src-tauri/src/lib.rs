@@ -1,16 +1,33 @@
 mod classifier;
 mod clipboard;
 mod commands;
+mod database;
 mod models;
 mod privacy;
+mod settings;
+
+use std::sync::Arc;
+
+use tauri::Manager;
 
 use clipboard::AppState;
+use database::Database;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .manage(AppState::new())
         .setup(|app| {
+            let data_dir = app
+                .path()
+                .app_data_dir()
+                .expect("failed to resolve Tauri app data directory");
+
+            let db = Arc::new(
+                Database::open(data_dir.clone()).expect("failed to open Pebble SQLite database"),
+            );
+            let loaded_settings = settings::load_settings(&data_dir);
+
+            app.manage(AppState::new(db, data_dir, loaded_settings));
             clipboard::start_watcher(app.handle().clone());
             Ok(())
         })

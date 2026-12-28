@@ -1,19 +1,26 @@
 //! Tauri IPC command handlers matching `src/lib/native.ts`.
+//! All SQLite queries and disk reads run off the UI thread via `spawn_blocking`.
 
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::classifier::convert_color_to_formats;
 use crate::clipboard::AppState;
+use crate::database::read_image_data_url;
 use crate::models::{
     events, ActivateLicenseResult, AppSettings, ClipboardItem, ColorFormatOption, CopyItemOptions,
     LicenseStatus, PartialAppSettings, TogglePinResult,
 };
+use crate::settings::{apply_partial, save_settings};
 
 #[tauri::command]
-pub fn get_items(state: State<'_, AppState>) -> Vec<ClipboardItem> {
-    state.items.lock().map(|g| g.clone()).unwrap_or_default()
+pub async fn get_items(state: State<'_, AppState>) -> Result<Vec<ClipboardItem>, String> {
+    let db = Arc::clone(&state.db);
+    tauri::async_runtime::spawn_blocking(move || db.get_all_items(500))
+        .await
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -23,74 +30,84 @@ pub fn copy_item(_id: String, _options: Option<CopyItemOptions>) -> bool {
 }
 
 #[tauri::command]
-pub fn delete_item(app: AppHandle, state: State<'_, AppState>, id: String) -> bool {
-    let removed = if let Ok(mut items) = state.items.lock() {
-        let before = items.len();
-        items.retain(|i| i.id != id);
-        let changed = items.len() < before;
-        if changed {
-            let _ = app.emit(events::ITEMS_UPDATED, items.clone());
-        }
-        changed
-    } else {
-        false
-    };
-    removed
+pub async fn delete_item(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+) -> Result<bool, String> {
+    let db = Arc::clone(&state.db);
+    let (removed, all) = tauri::async_runtime::spawn_blocking(move || {
+        let ok = db.delete_item_by_id(&id);
+        let items = if ok { Some(db.get_all_items(500)) } else { None };
+        (ok, items)
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+
+    if let Some(items) = all {
+        let _ = app.emit(events::ITEMS_UPDATED, items);
+    }
+    Ok(removed)
 }
 
 #[tauri::command]
-pub fn toggle_pin(app: AppHandle, state: State<'_, AppState>, id: String) -> TogglePinResult {
+pub async fn toggle_pin(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+) -> Result<TogglePinResult, String> {
     if !state.is_premium_active() {
-        return TogglePinResult {
+        return Ok(TogglePinResult {
             ok: false,
             error: Some(
                 "Pinned items require Pebble Premium (or active 30-day trial).".to_string(),
             ),
             item: None,
-        };
+        });
     }
 
-    if let Ok(mut items) = state.items.lock() {
-        if let Some(item) = items.iter_mut().find(|i| i.id == id) {
-            item.pinned = !item.pinned;
-            let updated = item.clone();
-            items.sort_by(|a, b| {
-                b.pinned
-                    .cmp(&a.pinned)
-                    .then_with(|| b.updated_at.cmp(&a.updated_at))
-            });
-            let _ = app.emit(events::ITEMS_UPDATED, items.clone());
-            return TogglePinResult {
-                ok: true,
-                error: None,
-                item: Some(updated),
-            };
-        }
-    }
+    let db = Arc::clone(&state.db);
+    let (updated, all) = tauri::async_runtime::spawn_blocking(move || {
+        let item = db.toggle_item_pin(&id);
+        let items = item.as_ref().map(|_| db.get_all_items(500));
+        (item, items)
+    })
+    .await
+    .map_err(|e| e.to_string())?;
 
-    TogglePinResult {
-        ok: false,
-        error: Some("Item not found".to_string()),
-        item: None,
+    if let (Some(item), Some(items)) = (updated, all) {
+        let _ = app.emit(events::ITEMS_UPDATED, items);
+        Ok(TogglePinResult {
+            ok: true,
+            error: None,
+            item: Some(item),
+        })
+    } else {
+        Ok(TogglePinResult {
+            ok: false,
+            error: Some("Item not found".to_string()),
+            item: None,
+        })
     }
 }
 
 #[tauri::command]
-pub fn clear_history(
+pub async fn clear_history(
     app: AppHandle,
     state: State<'_, AppState>,
     include_pinned: Option<bool>,
-) -> bool {
+) -> Result<bool, String> {
     let inc = include_pinned.unwrap_or(false);
-    if let Ok(mut items) = state.items.lock() {
-        if inc {
-            items.clear();
-        } else {
-            items.retain(|i| i.pinned);
-        }
-        let _ = app.emit(events::ITEMS_UPDATED, items.clone());
-    }
-    true
+    let db = Arc::clone(&state.db);
+    let items = tauri::async_runtime::spawn_blocking(move || {
+        db.clear_all_items(inc);
+        db.get_all_items(500)
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+
+    let _ = app.emit(events::ITEMS_UPDATED, items);
+    Ok(true)
 }
 
 #[tauri::command]
@@ -104,36 +121,47 @@ pub fn get_settings(state: State<'_, AppState>) -> AppSettings {
 }
 
 #[tauri::command]
-pub fn update_settings(
+pub async fn update_settings(
     app: AppHandle,
     state: State<'_, AppState>,
-    partial: PartialAppSettings,
-) -> AppSettings {
-    let updated = if let Ok(mut s) = state.settings.lock() {
-        if let Some(v) = partial.hotkey { s.hotkey = v; }
-        if let Some(v) = partial.history_limit { s.history_limit = v.max(10); }
-        if let Some(v) = partial.theme { s.theme = v; }
-        if let Some(v) = partial.code_theme { s.code_theme = v; }
-        if let Some(v) = partial.code_detection { s.code_detection = v; }
-        if let Some(v) = partial.link_cleaning { s.link_cleaning = v; }
-        if let Some(v) = partial.fetch_link_titles { s.fetch_link_titles = v; }
-        if let Some(v) = partial.password_exclusion { s.password_exclusion = v; }
-        if let Some(v) = partial.filter_adult_content { s.filter_adult_content = v; }
-        if let Some(v) = partial.font_size { s.font_size = v; }
-        if let Some(v) = partial.liquid_glass { s.liquid_glass = v; }
-        if let Some(v) = partial.default_color_format { s.default_color_format = v; }
-        if let Some(v) = partial.start_with_windows { s.start_with_windows = v; }
-        if let Some(v) = partial.excluded_apps { s.excluded_apps = v; }
-        if let Some(v) = partial.excluded_urls { s.excluded_urls = v; }
-        if let Some(v) = partial.view_mode { s.view_mode = v; }
-        if let Some(v) = partial.panel_bounds { s.panel_bounds = v; }
-        if let Some(v) = partial.paused { s.paused = v; }
+    mut partial: PartialAppSettings,
+) -> Result<AppSettings, String> {
+    let max_limit = state
+        .license
+        .lock()
+        .map(|l| l.max_history_limit)
+        .unwrap_or(200);
+    let limit_changed = partial.history_limit.is_some();
+    if let Some(lim) = partial.history_limit {
+        partial.history_limit = Some(lim.clamp(10, max_limit));
+    }
+
+    let updated = {
+        let mut s = state.settings.lock().map_err(|_| "settings lock poisoned")?;
+        apply_partial(&mut s, partial);
         s.clone()
-    } else {
-        AppSettings::default()
     };
+
+    let data_dir = state.data_dir.clone();
+    let db = Arc::clone(&state.db);
+    let to_save = updated.clone();
+    let pruned_items = tauri::async_runtime::spawn_blocking(move || {
+        save_settings(&data_dir, &to_save);
+        if limit_changed {
+            db.prune_history(to_save.history_limit);
+            Some(db.get_all_items(500))
+        } else {
+            None
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+
+    if let Some(items) = pruned_items {
+        let _ = app.emit(events::ITEMS_UPDATED, items);
+    }
     let _ = app.emit(events::SETTINGS_UPDATED, &updated);
-    updated
+    Ok(updated)
 }
 
 #[tauri::command]
@@ -203,22 +231,28 @@ pub fn quit_app(app: AppHandle) {
 }
 
 #[tauri::command]
-pub fn toggle_pause(app: AppHandle, state: State<'_, AppState>) -> bool {
-    if let Ok(mut s) = state.settings.lock() {
+pub async fn toggle_pause(app: AppHandle, state: State<'_, AppState>) -> Result<bool, String> {
+    let (paused, snapshot) = {
+        let mut s = state.settings.lock().map_err(|_| "settings lock poisoned")?;
         s.paused = !s.paused;
-        let paused = s.paused;
-        let snapshot = s.clone();
-        drop(s);
-        let _ = app.emit(events::SETTINGS_UPDATED, &snapshot);
-        return paused;
-    }
-    false
+        (s.paused, s.clone())
+    };
+
+    let data_dir = state.data_dir.clone();
+    let to_save = snapshot.clone();
+    tauri::async_runtime::spawn_blocking(move || save_settings(&data_dir, &to_save))
+        .await
+        .map_err(|e| e.to_string())?;
+
+    let _ = app.emit(events::SETTINGS_UPDATED, &snapshot);
+    Ok(paused)
 }
 
 #[tauri::command]
-pub fn get_image_data_url(_file_path: String) -> Option<String> {
-    // Wired in Phase 4 (disk storage + base64 data URL)
-    None
+pub async fn get_image_data_url(file_path: String) -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || read_image_data_url(&file_path))
+        .await
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]

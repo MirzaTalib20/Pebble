@@ -2,34 +2,35 @@
 //! and `AddClipboardFormatListener` (`WM_CLIPBOARDUPDATE`) on a dedicated OS thread.
 //! Zero polling loop, zero PowerShell spawns.
 
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
-use std::sync::Mutex;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::sync::{Arc, Mutex};
 
 use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Emitter, Manager};
-use uuid::Uuid;
 
 use crate::classifier::{detect_code, detect_color, detect_link, inspect_files};
+use crate::database::{Database, NewItemInput};
 use crate::models::{
-    events, AppSettings, ClipboardItem, ContentType, ItemColumn, LicenseStatus,
+    events, AppSettings, ContentType, FileKind, ItemColumn, LicenseStatus,
 };
 use crate::privacy::{detect_secret, get_foreground_app_info, is_app_excluded, is_url_excluded};
 
-/// Shared runtime state held by Tauri (`app.manage(AppState::new())`).
-/// In Phase 3, `items` is an in-memory store; Phase 4 backs it with SQLite (`rusqlite`).
+/// Shared runtime state held by Tauri (`app.manage(AppState::new(...))`).
 pub struct AppState {
-    pub items: Mutex<Vec<ClipboardItem>>,
+    pub db: Arc<Database>,
+    pub data_dir: PathBuf,
     pub settings: Mutex<AppSettings>,
     pub license: Mutex<LicenseStatus>,
     pub panel_pinned: AtomicBool,
 }
 
 impl AppState {
-    pub fn new() -> Self {
+    pub fn new(db: Arc<Database>, data_dir: PathBuf, settings: AppSettings) -> Self {
         Self {
-            items: Mutex::new(Vec::new()),
-            settings: Mutex::new(AppSettings::default()),
+            db,
+            data_dir,
+            settings: Mutex::new(settings),
             license: Mutex::new(LicenseStatus::default()),
             panel_pinned: AtomicBool::new(false),
         }
@@ -65,8 +66,6 @@ enum CapturedClipboard {
     Files(Vec<String>),
     Image {
         png_bytes: Vec<u8>,
-        width: u32,
-        height: u32,
     },
     Text {
         text: String,
@@ -81,15 +80,8 @@ fn sha256_hex(prefix: &[u8], body: &[u8]) -> String {
     hex::encode(hasher.finalize())
 }
 
-fn now_ms() -> i64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_millis() as i64)
-        .unwrap_or(0)
-}
-
 /// Processes a captured clipboard snapshot: enforces privacy filters, classifies content,
-/// deduplicates by SHA-256 hash, stores the item, and emits `clipboard://new` + `items-updated`.
+/// deduplicates by SHA-256 hash, persists to SQLite + disk, and emits `clipboard://new` + `items-updated`.
 fn process_captured(app: &AppHandle, captured: CapturedClipboard) {
     let state = app.state::<AppState>();
     let settings = state.settings.lock().map(|s| s.clone()).unwrap_or_default();
@@ -102,15 +94,14 @@ fn process_captured(app: &AppHandle, captured: CapturedClipboard) {
         .license
         .lock()
         .map(|l| settings.history_limit.min(l.max_history_limit))
-        .unwrap_or(settings.history_limit) as usize;
+        .unwrap_or(settings.history_limit);
 
     let (source_app, source_app_path) = get_foreground_app_info();
     if premium && is_app_excluded(source_app.as_deref(), &settings) {
         return;
     }
 
-    let now = now_ms();
-    let new_item = match captured {
+    let input = match captured {
         CapturedClipboard::Files(file_paths) => {
             if file_paths.is_empty() {
                 return;
@@ -128,18 +119,19 @@ fn process_captured(app: &AppHandle, captured: CapturedClipboard) {
                 .map(|f| f.name.as_str())
                 .collect::<Vec<_>>()
                 .join(", ");
+            let first_image = file_meta
+                .iter()
+                .find(|f| f.kind == FileKind::Image)
+                .map(|f| f.path.clone());
 
-            ClipboardItem {
-                id: Uuid::new_v4().to_string(),
+            NewItemInput {
                 hash,
                 column,
                 content_type: ContentType::Files,
                 text: Some(display_text),
                 html: None,
-                image_path: None,
-                thumbnail_path: None,
-                image_width: None,
-                image_height: None,
+                image_bytes: None,
+                thumbnail_source_file: first_image,
                 file_paths: Some(file_paths),
                 file_meta: Some(file_meta),
                 code_language: None,
@@ -152,16 +144,9 @@ fn process_captured(app: &AppHandle, captured: CapturedClipboard) {
                 color_original: None,
                 source_app,
                 source_app_path,
-                pinned: false,
-                created_at: now,
-                updated_at: now,
             }
         }
-        CapturedClipboard::Image {
-            png_bytes,
-            width,
-            height,
-        } => {
+        CapturedClipboard::Image { png_bytes } => {
             if png_bytes.is_empty() {
                 return;
             }
@@ -171,18 +156,14 @@ fn process_captured(app: &AppHandle, captured: CapturedClipboard) {
             } else {
                 ItemColumn::Files
             };
-            // Phase 4 writes PNG + 320px thumbnail to disk and populates image_path / thumbnail_path.
-            ClipboardItem {
-                id: Uuid::new_v4().to_string(),
+            NewItemInput {
                 hash,
                 column,
                 content_type: ContentType::Image,
                 text: None,
                 html: None,
-                image_path: None,
-                thumbnail_path: None,
-                image_width: Some(width),
-                image_height: Some(height),
+                image_bytes: Some(png_bytes),
+                thumbnail_source_file: None,
                 file_paths: None,
                 file_meta: None,
                 code_language: None,
@@ -195,9 +176,6 @@ fn process_captured(app: &AppHandle, captured: CapturedClipboard) {
                 color_original: None,
                 source_app,
                 source_app_path,
-                pinned: false,
-                created_at: now,
-                updated_at: now,
             }
         }
         CapturedClipboard::Text { text, html } => {
@@ -220,17 +198,14 @@ fn process_captured(app: &AppHandle, captured: CapturedClipboard) {
 
             // Auto-classify: Color -> Link -> Code -> Text
             if let Some(color) = detect_color(&text) {
-                ClipboardItem {
-                    id: Uuid::new_v4().to_string(),
+                NewItemInput {
                     hash,
                     column: ItemColumn::Colors,
                     content_type: ContentType::Text,
                     text: Some(text.trim().to_string()),
                     html: None,
-                    image_path: None,
-                    thumbnail_path: None,
-                    image_width: None,
-                    image_height: None,
+                    image_bytes: None,
+                    thumbnail_source_file: None,
                     file_paths: None,
                     file_meta: None,
                     code_language: None,
@@ -243,25 +218,19 @@ fn process_captured(app: &AppHandle, captured: CapturedClipboard) {
                     color_original: Some(color.original),
                     source_app,
                     source_app_path,
-                    pinned: false,
-                    created_at: now,
-                    updated_at: now,
                 }
             } else if let Some(link) = detect_link(&text, settings.link_cleaning) {
                 if premium && is_url_excluded(Some(&link.original_url), &settings) {
                     return;
                 }
-                ClipboardItem {
-                    id: Uuid::new_v4().to_string(),
+                NewItemInput {
                     hash,
                     column: ItemColumn::Links,
                     content_type: ContentType::Text,
                     text: Some(link.url.clone()),
                     html: None,
-                    image_path: None,
-                    thumbnail_path: None,
-                    image_width: None,
-                    image_height: None,
+                    image_bytes: None,
+                    thumbnail_source_file: None,
                     file_paths: None,
                     file_meta: None,
                     code_language: None,
@@ -274,23 +243,17 @@ fn process_captured(app: &AppHandle, captured: CapturedClipboard) {
                     color_original: None,
                     source_app,
                     source_app_path,
-                    pinned: false,
-                    created_at: now,
-                    updated_at: now,
                 }
             } else if premium && settings.code_detection {
                 if let Some(lang) = detect_code(&text) {
-                    ClipboardItem {
-                        id: Uuid::new_v4().to_string(),
+                    NewItemInput {
                         hash,
                         column: ItemColumn::Code,
                         content_type: ContentType::Text,
                         text: Some(text),
                         html: None,
-                        image_path: None,
-                        thumbnail_path: None,
-                        image_width: None,
-                        image_height: None,
+                        image_bytes: None,
+                        thumbnail_source_file: None,
                         file_paths: None,
                         file_meta: None,
                         code_language: Some(lang),
@@ -303,86 +266,45 @@ fn process_captured(app: &AppHandle, captured: CapturedClipboard) {
                         color_original: None,
                         source_app,
                         source_app_path,
-                        pinned: false,
-                        created_at: now,
-                        updated_at: now,
                     }
                 } else {
-                    make_text_item(hash, content_type, text, html, source_app, source_app_path, now)
+                    make_text_input(hash, content_type, text, html, source_app, source_app_path)
                 }
             } else {
-                make_text_item(hash, content_type, text, html, source_app, source_app_path, now)
+                make_text_input(hash, content_type, text, html, source_app, source_app_path)
             }
         }
     };
 
-    // Deduplicate by hash and enforce unpinned history limit
-    let (saved_item, all_items) = {
-        let mut items = match state.items.lock() {
-            Ok(g) => g,
-            Err(_) => return,
-        };
-
-        let saved = if let Some(existing) = items.iter_mut().find(|i| i.hash == new_item.hash) {
-            existing.updated_at = now;
-            if new_item.source_app.is_some() {
-                existing.source_app = new_item.source_app;
-            }
-            if new_item.source_app_path.is_some() {
-                existing.source_app_path = new_item.source_app_path;
-            }
-            existing.clone()
-        } else {
-            items.insert(0, new_item.clone());
-            new_item
-        };
-
-        // Keep pinned first, then most recently updated
-        items.sort_by(|a, b| b.pinned.cmp(&a.pinned).then_with(|| b.updated_at.cmp(&a.updated_at)));
-
-        // Prune unpinned items beyond max_limit
-        let mut unpinned_seen = 0usize;
-        items.retain(|item| {
-            if item.pinned {
-                true
-            } else {
-                unpinned_seen += 1;
-                unpinned_seen <= max_limit.max(1)
-            }
-        });
-
-        (saved, items.clone())
-    };
-
-    let _ = app.emit(events::CLIPBOARD_NEW, &saved_item);
-    let _ = app.emit(events::ITEMS_UPDATED, &all_items);
+    // Persist to SQLite (already running on the dedicated clipboard watcher thread, off UI thread)
+    if let Ok(saved_item) = state.db.upsert_item(input, max_limit) {
+        let all_items = state.db.get_all_items(500);
+        let _ = app.emit(events::CLIPBOARD_NEW, &saved_item);
+        let _ = app.emit(events::ITEMS_UPDATED, &all_items);
+    }
 }
 
-fn make_text_item(
+fn make_text_input(
     hash: String,
     content_type: ContentType,
     text: String,
     html: Option<String>,
     source_app: Option<String>,
     source_app_path: Option<String>,
-    now: i64,
-) -> ClipboardItem {
+) -> NewItemInput {
     let html_field = if content_type == ContentType::Html {
         html
     } else {
         None
     };
-    ClipboardItem {
-        id: Uuid::new_v4().to_string(),
+    NewItemInput {
         hash,
         column: ItemColumn::Text,
         content_type,
         text: Some(text),
         html: html_field,
-        image_path: None,
-        thumbnail_path: None,
-        image_width: None,
-        image_height: None,
+        image_bytes: None,
+        thumbnail_source_file: None,
         file_paths: None,
         file_meta: None,
         code_language: None,
@@ -395,9 +317,6 @@ fn make_text_item(
         color_original: None,
         source_app,
         source_app_path,
-        pinned: false,
-        created_at: now,
-        updated_at: now,
     }
 }
 
@@ -423,6 +342,7 @@ mod win32_impl {
     use std::cell::RefCell;
     use std::io::Cursor;
     use std::slice;
+    use std::sync::atomic::Ordering;
     use std::time::Duration;
 
     use image::ImageFormat;
@@ -443,13 +363,11 @@ mod win32_impl {
     };
 
     use super::{process_captured, AppState, CapturedClipboard, LAST_SEEN_SEQ, SELF_WRITE_SEQ};
-    use std::sync::atomic::Ordering;
 
     thread_local! {
         static WATCHER_APP: RefCell<Option<AppHandle>> = const { RefCell::new(None) };
     }
 
-    /// RAII guard: automatically calls `CloseClipboard()` when dropped.
     struct ClipboardGuard;
     impl Drop for ClipboardGuard {
         fn drop(&mut self) {
@@ -459,7 +377,6 @@ mod win32_impl {
         }
     }
 
-    /// RAII guard: automatically calls `GlobalUnlock()` when dropped.
     struct GlobalLockGuard {
         hglobal: HGLOBAL,
         ptr: *const u8,
@@ -523,7 +440,6 @@ mod win32_impl {
         }
     }
 
-    /// Checks Windows password-manager and clipboard-history exclusion markers.
     fn is_excluded_by_clipboard_markers() -> bool {
         unsafe {
             let fmt_exclude =
@@ -578,9 +494,7 @@ mod win32_impl {
         }
     }
 
-    /// Wraps a Win32 DIB (`CF_DIB` or `CF_DIBV5`) in a 14-byte BMP file header
-    /// and converts it to PNG bytes + dimensions.
-    fn dib_to_png(dib: &[u8]) -> Option<(Vec<u8>, u32, u32)> {
+    fn dib_to_png(dib: &[u8]) -> Option<Vec<u8>> {
         if dib.len() < 40 {
             return None;
         }
@@ -596,7 +510,6 @@ mod win32_impl {
         } else {
             0
         };
-        // BI_BITFIELDS (3) on a 40-byte BITMAPINFOHEADER adds 12 bytes of RGB masks
         let masks_size = if header_size == 40 && compression == 3 { 12 } else { 0 };
         let pixel_offset = 14u32
             .checked_add(header_size)?
@@ -612,31 +525,28 @@ mod win32_impl {
         bmp.extend_from_slice(dib);
 
         let img = image::load_from_memory_with_format(&bmp, ImageFormat::Bmp).ok()?;
-        let (w, h) = (img.width(), img.height());
         let mut png_out = Vec::new();
         img.write_to(&mut Cursor::new(&mut png_out), ImageFormat::Png).ok()?;
-        Some((png_out, w, h))
+        Some(png_out)
     }
 
-    fn read_clipboard_image() -> Option<(Vec<u8>, u32, u32)> {
-        // 1. Prefer raw registered "PNG" format when available (fast + preserves alpha)
+    fn read_clipboard_image() -> Option<Vec<u8>> {
         let fmt_png = unsafe { RegisterClipboardFormatW(w!("PNG")) };
         if fmt_png != 0 {
             if let Some(raw_png) = read_format_bytes(fmt_png) {
-                if let Ok(img) = image::load_from_memory_with_format(&raw_png, ImageFormat::Png) {
-                    return Some((raw_png, img.width(), img.height()));
+                if image::load_from_memory_with_format(&raw_png, ImageFormat::Png).is_ok() {
+                    return Some(raw_png);
                 }
             }
         }
-        // 2. Fallback to CF_DIBV5 or CF_DIB
         if let Some(dib5) = read_format_bytes(CF_DIBV5.0 as u32) {
-            if let Some(res) = dib_to_png(&dib5) {
-                return Some(res);
+            if let Some(png) = dib_to_png(&dib5) {
+                return Some(png);
             }
         }
         if let Some(dib) = read_format_bytes(CF_DIB.0 as u32) {
-            if let Some(res) = dib_to_png(&dib) {
-                return Some(res);
+            if let Some(png) = dib_to_png(&dib) {
+                return Some(png);
             }
         }
         None
@@ -668,7 +578,6 @@ mod win32_impl {
         let raw = String::from_utf8_lossy(&bytes);
         let trimmed = raw.trim_end_matches('\0');
 
-        // Extract CF_HTML fragment between <!--StartFragment--> and <!--EndFragment-->
         if let (Some(start), Some(end)) = (
             trimmed.find("<!--StartFragment-->"),
             trimmed.find("<!--EndFragment-->"),
@@ -696,12 +605,8 @@ mod win32_impl {
             return Some(CapturedClipboard::Files(files));
         }
 
-        if let Some((png_bytes, width, height)) = read_clipboard_image() {
-            return Some(CapturedClipboard::Image {
-                png_bytes,
-                width,
-                height,
-            });
+        if let Some(png_bytes) = read_clipboard_image() {
+            return Some(CapturedClipboard::Image { png_bytes });
         }
 
         if let Some(text) = read_unicode_text() {
@@ -736,12 +641,11 @@ mod win32_impl {
                     if paused {
                         return LRESULT(0);
                     }
-                    let pass_excl = state
+                    state
                         .settings
                         .lock()
                         .map(|s| s.password_exclusion)
-                        .unwrap_or(true);
-                    pass_excl
+                        .unwrap_or(true)
                 };
 
                 if let Some(captured) = read_snapshot(hwnd, check_markers) {
@@ -791,7 +695,6 @@ mod win32_impl {
                 return;
             };
 
-            // Record initial sequence number so we don't duplicate pre-existing clipboard on boot
             LAST_SEEN_SEQ.store(GetClipboardSequenceNumber(), Ordering::Release);
 
             if AddClipboardFormatListener(hwnd).is_err() {

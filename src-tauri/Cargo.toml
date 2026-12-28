@@ -23,6 +23,9 @@ regex = "1"
 url = "2"
 csscolorparser = "0.9"
 image = { version = "0.25", default-features = false, features = ["png", "bmp", "jpeg", "gif", "webp"] }
+rusqlite = { version = "0.44", features = ["bundled", "backup"] }
+base64 = "0.23"
+dirs = "7"
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.62", features = [
