@@ -53,15 +53,15 @@ const TEXT_ITEMS = [
   'The text-box-trim property specifies...',
   'Press Ctrl+Shift+V anywhere in Windows',
   'Local SQLite storage on your PC',
-  'Node.js + Electron native speed'
+  'Rust + Tauri 2 native speed (3 MB)'
 ]
 
 const LINK_ITEMS = [
   { title: 'Pebble: The local...', url: 'pebbleclip.app', bg: 'from-zinc-800 to-zinc-900', glyph: 'PB' },
-  { title: 'Electron Clipboard API', url: 'electronjs.org/docs', bg: 'from-amber-700/80 to-stone-900', glyph: 'EL' },
+  { title: 'Tauri 2 + Rust Native APIs', url: 'v2.tauri.app/docs', bg: 'from-amber-700/80 to-stone-900', glyph: 'RS' },
   { title: 'light-dark() | CSS-Tricks', url: 'css-tricks.com/almanac', bg: 'from-rose-700/75 to-zinc-950', glyph: 'CT' },
   { title: 'How software gets fast', url: 'sqlite.org/wal.html', bg: 'from-teal-700/75 to-slate-950', glyph: 'SQ' },
-  { title: 'Culori Color Spaces', url: 'culorijs.org/api', bg: 'from-fuchsia-600/75 to-indigo-950', glyph: 'CL' },
+  { title: '25 Color Spaces in Rust', url: 'pebbleclip.app/colors', bg: 'from-fuchsia-600/75 to-indigo-950', glyph: 'CR' },
   { title: 'Highlight.js Languages', url: 'highlightjs.org/demo', bg: 'from-sky-600/75 to-slate-950', glyph: 'HL' }
 ]
 

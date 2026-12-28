@@ -20,6 +20,11 @@ export const FAQ_DATA: FaqItem[] = [
       'No. Pebble never simulates keystrokes or injects input into other windows. When you click an item or press Enter, it writes that item back to the Windows clipboard in its original format, shows a small "Copied" toast, and hides the panel so you can paste manually with Ctrl+V.'
   },
   {
+    question: 'How much RAM and disk space does Pebble use?',
+    answer:
+      'Pebble is built with Rust and Tauri 2 using Windows’ native WebView2 instead of bundling Chromium. The Windows installer is ~3 MB, cold start takes ~0.5 seconds, and Pebble idles in the system tray at ~17 MB RAM (~5 MB private memory).'
+  },
+  {
     question: 'Which versions of Windows are supported?',
     answer:
       'Pebble supports Windows 10 and Windows 11 (64-bit). It runs quietly in the system tray with an optional "Start with Windows" setting.'
