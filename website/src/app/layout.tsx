@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import Script from 'next/script'
 import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google'
 import { MotionProvider } from '@/components/MotionProvider'
 import { SITE_CONFIG } from '@/data/site'
@@ -99,6 +100,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} dark`}
     >
       <body className="font-sans bg-bg text-text selection:bg-primary-500/30 selection:text-text">
+        <Script
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-KGXCB88P"
+          strategy="afterInteractive"
+        />
+        <Script id="google-tag-manager" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+          `}
+        </Script>
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
