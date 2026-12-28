@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Check } from 'lucide-react'
+import { native } from '@lib/native'
 
 export const ToastApp: React.FC = () => {
   const [payload, setPayload] = useState<{ message: string; detail?: string }>({
@@ -8,7 +9,7 @@ export const ToastApp: React.FC = () => {
   const [key, setKey] = useState(0)
 
   useEffect(() => {
-    const unsub = window.clipstack.onToastMessage((data) => {
+    const unsub = native.onToastMessage((data) => {
       setPayload(data)
       setKey((k) => k + 1)
     })

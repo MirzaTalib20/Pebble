@@ -7,6 +7,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   codeTheme: 'github',
   codeDetection: true,
   linkCleaning: true,
+  fetchLinkTitles: true,
   passwordExclusion: true,
   filterAdultContent: true,
   fontSize: 2,

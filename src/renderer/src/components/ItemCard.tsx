@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { native } from '@lib/native'
 import {
   Code2,
   File,
@@ -48,7 +49,7 @@ function useFileIcons(files: FileEntryMeta[] | null | undefined, maxCount = 3): 
         if (fileIconCache.has(f.path)) {
           return fileIconCache.get(f.path) ?? null
         }
-        const url = await window.clipstack.getFileIcon(f.path, f.isDirectory)
+        const url = await native.getFileIcon(f.path, f.isDirectory)
         fileIconCache.set(f.path, url)
         return url
       })
@@ -82,7 +83,7 @@ function useLanguageIcon(language: string | null | undefined): string | null {
       return
     }
     let cancelled = false
-    window.clipstack
+    native
       .getLanguageIcon(language)
       .then((url) => {
         langIconCache.set(language, url)
@@ -128,7 +129,7 @@ export const ItemCard: React.FC<ItemCardProps> = ({
       return
     }
     let cancelled = false
-    window.clipstack
+    native
       .getImageDataUrl(key)
       .then((url) => {
         if (!cancelled && url) {

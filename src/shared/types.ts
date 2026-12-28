@@ -64,6 +64,7 @@ export interface AppSettings {
   codeTheme: string
   codeDetection: boolean
   linkCleaning: boolean
+  fetchLinkTitles?: boolean
   passwordExclusion: boolean
   filterAdultContent: boolean
   fontSize: number
@@ -131,10 +132,4 @@ export interface ClipStackAPI {
   onPanelShown: (callback: () => void) => () => void
   onMaximizeChanged: (callback: (isMaximized: boolean) => void) => () => void
   onToastMessage: (callback: (payload: { message: string; detail?: string }) => void) => () => void
-}
-
-declare global {
-  interface Window {
-    clipstack: ClipStackAPI
-  }
 }
