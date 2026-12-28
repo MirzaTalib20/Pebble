@@ -336,7 +336,7 @@ pub fn toggle_maximize_panel(app: AppHandle) -> bool {
 }
 
 #[tauri::command]
-pub fn open_settings(app: AppHandle) {
+pub async fn open_settings(app: AppHandle) {
     desktop_hide_panel(&app);
     open_settings_window(&app);
 }

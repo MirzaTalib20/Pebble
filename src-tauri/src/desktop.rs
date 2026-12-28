@@ -232,15 +232,20 @@ pub fn open_settings_window(app: &AppHandle) {
         return;
     }
 
-    let _ = WebviewWindowBuilder::new(app, "settings", WebviewUrl::App("settings.html".into()))
-        .title("Pebble Settings")
-        .inner_size(580.0, 640.0)
-        .min_inner_size(540.0, 480.0)
-        .decorations(false)
-        .transparent(true)
-        .shadow(true)
-        .center()
-        .build();
+    if let Ok(win) =
+        WebviewWindowBuilder::new(app, "settings", WebviewUrl::App("settings.html".into()))
+            .title("Pebble Settings")
+            .inner_size(580.0, 640.0)
+            .min_inner_size(540.0, 480.0)
+            .decorations(false)
+            .transparent(true)
+            .shadow(true)
+            .center()
+            .build()
+    {
+        let _ = win.show();
+        let _ = win.set_focus();
+    }
 }
 
 pub fn show_copied_toast(app: &AppHandle, message: &str, detail: Option<String>) {
@@ -382,7 +387,10 @@ pub fn setup_tray(app: &AppHandle) {
             "open" => show_panel_near_cursor(app),
             "settings" => {
                 hide_panel(app);
-                open_settings_window(app);
+                let handle = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    open_settings_window(&handle);
+                });
             }
             "toggle-pause" => {
                 let state = app.state::<AppState>();
