@@ -22,6 +22,7 @@ fn lang_cache() -> &'static Mutex<HashMap<String, Option<String>>> {
 fn resolve_pkg_dir(resource_dir: Option<&Path>, pkg_name: &str) -> Option<PathBuf> {
     let mut candidates = Vec::new();
     if let Some(res) = resource_dir {
+        candidates.push(res.join("resources").join("icons-pkg").join(pkg_name));
         candidates.push(res.join("icons-pkg").join(pkg_name));
         candidates.push(res.join("node_modules").join(pkg_name));
     }

@@ -6,7 +6,7 @@
   "build": {
     "beforeDevCommand": "npm run vite:dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "npm run vite:build",
+    "beforeBuildCommand": "npm run tauri:prepare && npm run vite:build",
     "frontendDist": "../dist-web"
   },
   "app": {
@@ -34,10 +34,31 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
+    "targets": ["nsis", "msi"],
+    "publisher": "Pebble",
+    "copyright": "Copyright © 2026 Pebble",
+    "shortDescription": "Local-first Windows desktop clipboard manager",
+    "createUpdaterArtifacts": false,
     "icon": [
       "icons/icon.ico",
       "icons/icon.png"
-    ]
+    ],
+    "resources": [
+      "resources/icons-pkg/**/*"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "digestAlgorithm": "sha256",
+      "certificateThumbprint": null,
+      "timestampUrl": "",
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "displayLanguageSelector": false
+      },
+      "wix": {}
+    }
   }
 }

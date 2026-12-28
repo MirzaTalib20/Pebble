@@ -16,6 +16,7 @@
     "vite:dev": "vite",
     "vite:build": "vite build",
     "tauri": "tauri",
+    "tauri:prepare": "node scripts/stage-tauri-icons.mjs",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"
   },
