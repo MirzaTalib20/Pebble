@@ -133,9 +133,3 @@ export interface ClipStackAPI {
   onMaximizeChanged: (callback: (isMaximized: boolean) => void) => () => void
   onToastMessage: (callback: (payload: { message: string; detail?: string }) => void) => () => void
 }
-
-declare global {
-  interface Window {
-    clipstack: ClipStackAPI
-  }
-}
