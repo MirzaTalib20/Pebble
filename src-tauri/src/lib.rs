@@ -1,9 +1,19 @@
+mod classifier;
+mod clipboard;
 mod commands;
 mod models;
+mod privacy;
+
+use clipboard::AppState;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(AppState::new())
+        .setup(|app| {
+            clipboard::start_watcher(app.handle().clone());
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             commands::get_items,
             commands::copy_item,
