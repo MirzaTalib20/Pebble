@@ -261,7 +261,7 @@ export function Hero() {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-bg via-bg/85 to-transparent sm:h-44"
       />
 
-      <div className="relative mx-auto max-w-[1440px] px-3 sm:px-6">
+      <div className="relative mx-auto w-full min-w-0 max-w-[1440px] px-3 sm:px-6">
         {/* Single Large Animated Pebble Centerpiece Logo */}
         <HeroPebbleLogo />
 
@@ -332,7 +332,7 @@ export function Hero() {
           initial={prefersReduced ? false : { opacity: 0, y: 24, scale: 0.985 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.65, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="glass-table relative overflow-hidden rounded-[24px] transition-colors duration-300 sm:rounded-[32px] lg:rounded-[40px]"
+          className="glass-table relative w-full min-w-0 overflow-hidden rounded-[24px] transition-colors duration-300 sm:rounded-[32px] lg:rounded-[40px]"
         >
           {/* Subtle top specular glass sheen */}
           <div
@@ -349,7 +349,7 @@ export function Hero() {
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search interactive Pebble mockup"
               placeholder="Search"
-              className="min-h-[44px] w-full bg-transparent text-base text-text placeholder:text-subtle focus:outline-none sm:text-base lg:text-lg"
+              className="min-h-[44px] min-w-0 flex-1 bg-transparent text-base text-text placeholder:text-subtle focus:outline-none sm:text-base lg:text-lg"
             />
 
             <div
@@ -392,7 +392,7 @@ export function Hero() {
           <div
             role="tablist"
             aria-label="Preview clipboard columns"
-            className="no-scrollbar flex items-center gap-2 overflow-x-auto border-b border-border px-3 py-2 xl:hidden"
+            className="no-scrollbar flex w-full min-w-0 items-center gap-1.5 overflow-x-auto border-b border-border px-3 py-2 sm:gap-2 xl:hidden"
           >
             {MOBILE_TABS.map((tab) => {
               const active = mobileTab === tab.id
