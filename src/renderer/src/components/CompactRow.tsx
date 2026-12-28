@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { native } from '@lib/native'
 import {
   AlignLeft,
   File,
@@ -55,7 +56,7 @@ function useSingleIcon(targetPath: string | null | undefined, isDirectory?: bool
       return
     }
     let cancelled = false
-    window.clipstack
+    native
       .getFileIcon(targetPath, isDirectory)
       .then((res) => {
         setBounded(fileIconCache, cacheKey, res, MAX_ICON_CACHE)
@@ -88,7 +89,7 @@ function useFileIcons(files: FileEntryMeta[] | null | undefined, maxCount = 3): 
       slice.map(async (f) => {
         const key = `${f.path}|${f.isDirectory ? 1 : 0}`
         if (fileIconCache.has(key)) return fileIconCache.get(key) ?? null
-        const res = await window.clipstack.getFileIcon(f.path, f.isDirectory)
+        const res = await native.getFileIcon(f.path, f.isDirectory)
         setBounded(fileIconCache, key, res, MAX_ICON_CACHE)
         return res
       })
@@ -189,7 +190,7 @@ export const CompactRow: React.FC<CompactRowProps> = ({
       return
     }
     let cancelled = false
-    window.clipstack
+    native
       .getImageDataUrl(key)
       .then((url) => {
         if (!cancelled && url) {

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { native } from '@lib/native'
 import {
   Ban,
   Check,
@@ -213,19 +214,19 @@ export const SettingsApp: React.FC = () => {
   const activeTabLabel = TAB_ITEMS.find((t) => t.id === tab)?.label ?? 'Settings'
 
   useEffect(() => {
-    window.clipstack.getSettings().then((s) => {
+    native.getSettings().then((s) => {
       setSettings(s)
       applyAppTheme(s.theme)
       void applyCodeTheme(s.codeTheme)
     })
-    window.clipstack.getLicenseStatus().then(setLicense)
+    native.getLicenseStatus().then(setLicense)
 
-    const unsubSettings = window.clipstack.onSettingsUpdated((s) => {
+    const unsubSettings = native.onSettingsUpdated((s) => {
       setSettings(s)
       applyAppTheme(s.theme)
       void applyCodeTheme(s.codeTheme)
     })
-    const unsubLicense = window.clipstack.onLicenseUpdated(setLicense)
+    const unsubLicense = native.onLicenseUpdated(setLicense)
     return () => {
       unsubSettings()
       unsubLicense()
@@ -243,7 +244,7 @@ export const SettingsApp: React.FC = () => {
   }, [settings.codeTheme])
 
   const patch = async (partial: Partial<AppSettings>) => {
-    const next = await window.clipstack.updateSettings(partial)
+    const next = await native.updateSettings(partial)
     setSettings(next)
   }
 
@@ -276,7 +277,7 @@ export const SettingsApp: React.FC = () => {
   const handleActivate = async (e: React.FormEvent) => {
     e.preventDefault()
     setLicenseMsg(null)
-    const res = await window.clipstack.activateLicense(licenseInput)
+    const res = await native.activateLicense(licenseInput)
     setLicense(res.status)
     if (res.ok) {
       setLicenseInput('')
@@ -287,13 +288,13 @@ export const SettingsApp: React.FC = () => {
   }
 
   const handleDeactivate = async () => {
-    const status = await window.clipstack.deactivateLicense()
+    const status = await native.deactivateLicense()
     setLicense(status)
     setLicenseMsg({ ok: true, text: 'License deactivated on this device.' })
   }
 
   const handleClear = async (includePinned: boolean) => {
-    await window.clipstack.clearHistory(includePinned)
+    await native.clearHistory(includePinned)
     setClearedMsg(includePinned ? 'All history cleared.' : 'Unpinned history cleared.')
     setTimeout(() => setClearedMsg(null), 2500)
   }
@@ -314,7 +315,7 @@ export const SettingsApp: React.FC = () => {
             <div className="app-no-drag absolute left-3.5 flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => window.close()}
+                onClick={() => void native.closeCurrentWindow()}
                 title="Close Settings"
                 aria-label="Close Settings"
                 className="group w-3 h-3 rounded-full bg-[#FF5F57] hover:brightness-110 flex items-center justify-center transition-all"

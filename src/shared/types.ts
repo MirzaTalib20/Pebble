@@ -64,6 +64,7 @@ export interface AppSettings {
   codeTheme: string
   codeDetection: boolean
   linkCleaning: boolean
+  fetchLinkTitles?: boolean
   passwordExclusion: boolean
   filterAdultContent: boolean
   fontSize: number

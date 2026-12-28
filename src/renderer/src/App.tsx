@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Fuse from 'fuse.js'
+import { native } from '@lib/native'
 import {
   Check,
   ChevronRight,
@@ -182,23 +183,23 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     applyAppTheme(DEFAULT_SETTINGS.theme)
-    window.clipstack.getItems().then(setItems)
-    window.clipstack.getSettings().then((s) => {
+    native.getItems().then(setItems)
+    native.getSettings().then((s) => {
       setSettings(s)
       applyAppTheme(s.theme)
       void applyCodeTheme(s.codeTheme)
     })
-    window.clipstack.getLicenseStatus().then(setLicense)
+    native.getLicenseStatus().then(setLicense)
 
-    const unsubItems = window.clipstack.onItemsUpdated(setItems)
-    const unsubSettings = window.clipstack.onSettingsUpdated((s) => {
+    const unsubItems = native.onItemsUpdated(setItems)
+    const unsubSettings = native.onSettingsUpdated((s) => {
       setSettings(s)
       applyAppTheme(s.theme)
       void applyCodeTheme(s.codeTheme)
     })
-    const unsubLicense = window.clipstack.onLicenseUpdated(setLicense)
-    const unsubMax = window.clipstack.onMaximizeChanged(setIsMaximized)
-    const unsubShown = window.clipstack.onPanelShown(() => {
+    const unsubLicense = native.onLicenseUpdated(setLicense)
+    const unsubMax = native.onMaximizeChanged(setIsMaximized)
+    const unsubShown = native.onPanelShown(() => {
       setQuery('')
       setContextMenu(null)
       setMoreMenuOpen(false)
@@ -309,20 +310,20 @@ export const App: React.FC = () => {
   }, [])
 
   const handleCopy = useCallback((item: ClipboardItem) => {
-    void window.clipstack.copyItem(item.id)
+    void native.copyItem(item.id)
   }, [])
 
   const handleCopyPlainText = useCallback((item: ClipboardItem) => {
-    void window.clipstack.copyItem(item.id, { plainText: true })
+    void native.copyItem(item.id, { plainText: true })
   }, [])
 
   const handleCopyCustomText = useCallback((item: ClipboardItem, customText: string) => {
-    void window.clipstack.copyItem(item.id, { customText })
+    void native.copyItem(item.id, { customText })
   }, [])
 
   const handleTogglePin = useCallback(
     async (item: ClipboardItem) => {
-      const res = await window.clipstack.togglePin(item.id)
+      const res = await native.togglePin(item.id)
       if (!res.ok && res.error) showTempNotice(res.error)
     },
     [showTempNotice]
@@ -358,7 +359,7 @@ export const App: React.FC = () => {
   }, [])
 
   const handleDelete = useCallback((item: ClipboardItem) => {
-    void window.clipstack.deleteItem(item.id)
+    void native.deleteItem(item.id)
   }, [])
 
   const toggleAllViews = (grid: boolean) => {
@@ -374,7 +375,7 @@ export const App: React.FC = () => {
     const nextTheme = isDarkTheme ? 'light' : 'dark'
     applyAppTheme(nextTheme)
     setSettings((prev) => ({ ...prev, theme: nextTheme }))
-    void window.clipstack.updateSettings({
+    void native.updateSettings({
       theme: nextTheme,
       codeTheme: nextTheme === 'dark' ? 'github-dark' : 'github'
     })
@@ -391,7 +392,7 @@ export const App: React.FC = () => {
           setMoreMenuOpen(false)
           setColumnsExpanded(false)
         } else {
-          void window.clipstack.hidePanel()
+          void native.hidePanel()
         }
         return
       }
@@ -486,7 +487,7 @@ export const App: React.FC = () => {
       >
         {/* Top 56px Search & Drag Bar (drag anywhere outside the input/buttons; double-click to maximize) */}
         <div
-          onDoubleClick={() => void window.clipstack.toggleMaximizePanel()}
+          onDoubleClick={() => void native.toggleMaximizePanel()}
           className="app-drag relative z-30 h-[56px] shrink-0 flex items-center gap-3 px-5 mt-[3px] border-b border-black/[0.07] dark:border-white/[0.09] cursor-grab active:cursor-grabbing"
         >
           <Search className="w-[19px] h-[19px] text-zinc-500 dark:text-white/55 shrink-0 pointer-events-none" />
@@ -684,7 +685,7 @@ export const App: React.FC = () => {
                     onClick={() => {
                       const next = !isPinnedWindow
                       setIsPinnedWindow(next)
-                      void window.clipstack.setPanelPinned(next)
+                      void native.setPanelPinned(next)
                     }}
                     className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[8px] hover:bg-black/[0.06] dark:hover:bg-white/10 text-left transition-colors duration-150"
                   >
@@ -710,7 +711,7 @@ export const App: React.FC = () => {
                     onClick={() => {
                       setMoreMenuOpen(false)
                       setColumnsExpanded(false)
-                      void window.clipstack.openSettings()
+                      void native.openSettings()
                     }}
                     className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[8px] hover:bg-black/[0.06] dark:hover:bg-white/10 text-left transition-colors duration-150"
                   >
@@ -726,7 +727,7 @@ export const App: React.FC = () => {
                     onClick={() => {
                       setMoreMenuOpen(false)
                       setColumnsExpanded(false)
-                      void window.clipstack.togglePause()
+                      void native.togglePause()
                     }}
                     className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[8px] hover:bg-black/[0.06] dark:hover:bg-white/10 text-left transition-colors duration-150"
                   >
@@ -748,7 +749,7 @@ export const App: React.FC = () => {
                     onClick={() => {
                       setMoreMenuOpen(false)
                       setColumnsExpanded(false)
-                      void window.clipstack.clearHistory(false)
+                      void native.clearHistory(false)
                     }}
                     className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[8px] hover:bg-black/[0.06] dark:hover:bg-white/10 text-left transition-colors duration-150"
                   >
@@ -763,7 +764,7 @@ export const App: React.FC = () => {
                     onClick={() => {
                       setMoreMenuOpen(false)
                       setColumnsExpanded(false)
-                      void window.clipstack.quitApp()
+                      void native.quitApp()
                     }}
                     className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[8px] hover:bg-red-500/15 text-red-600 dark:text-red-400 text-left transition-colors duration-150"
                   >

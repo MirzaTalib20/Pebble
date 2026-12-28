@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { native } from '@lib/native'
 import { Copy, FileText, Palette, Pin, PinOff, Trash2, ChevronRight } from 'lucide-react'
 import type { ClipboardItem, ColorFormatOption } from '@shared/types'
 
@@ -30,7 +31,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
 
   useEffect(() => {
     if (item.column === 'colors' && (item.colorOriginal || item.colorHex)) {
-      window.clipstack
+      native
         .convertColor(item.colorOriginal ?? item.colorHex ?? '')
         .then(setColorFormats)
         .catch(() => setColorFormats([]))

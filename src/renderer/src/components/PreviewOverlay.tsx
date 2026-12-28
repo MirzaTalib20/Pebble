@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { native } from '@lib/native'
 import { Folder, File, Globe, Image as ImageIcon, Film, Music } from 'lucide-react'
 import type { ClipboardItem, ColorFormatOption } from '@shared/types'
 import { formatBytes, formatRelativeTime, highlightCodeAsync } from '../utils/format'
@@ -37,7 +38,7 @@ export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({
   useEffect(() => {
     setLangIcon(null)
     if (item.column === 'code' && item.codeLanguage) {
-      window.clipstack
+      native
         .getLanguageIcon(item.codeLanguage)
         .then(setLangIcon)
         .catch(() => setLangIcon(null))
@@ -52,7 +53,7 @@ export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({
     let cancelled = false
     Promise.all(
       item.fileMeta.slice(0, 20).map(async (f) => {
-        const url = await window.clipstack.getFileIcon(f.path, f.isDirectory)
+        const url = await native.getFileIcon(f.path, f.isDirectory)
         return [f.path, url] as const
       })
     )
@@ -75,7 +76,7 @@ export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({
     const targetPath =
       item.imagePath ?? item.fileMeta?.find((f) => f.kind === 'image')?.path ?? item.thumbnailPath
     if (targetPath && (item.contentType === 'image' || item.column === 'media' || item.thumbnailPath)) {
-      window.clipstack
+      native
         .getImageDataUrl(targetPath)
         .then(setFullImageUrl)
         .catch(() => setFullImageUrl(null))
@@ -84,7 +85,7 @@ export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({
 
   useEffect(() => {
     if (item.column === 'colors' && (item.colorOriginal || item.colorHex)) {
-      window.clipstack
+      native
         .convertColor(item.colorOriginal ?? item.colorHex ?? '')
         .then(setColorFormats)
         .catch(() => setColorFormats([]))

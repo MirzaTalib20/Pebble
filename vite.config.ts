@@ -12,7 +12,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@renderer': resolve(__dirname, 'src/renderer/src'),
-      '@shared': resolve(__dirname, 'src/shared')
+      '@shared': resolve(__dirname, 'src/shared'),
+      '@lib': resolve(__dirname, 'src/lib')
     }
   },
   clearScreen: false,
