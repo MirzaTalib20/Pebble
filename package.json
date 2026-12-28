@@ -12,9 +12,15 @@
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "postinstall": "electron-rebuild -o better-sqlite3",
     "dist": "npm run build && electron-builder --win",
-    "dist:dir": "npm run build && electron-builder --win --dir"
+    "dist:dir": "npm run build && electron-builder --win --dir",
+    "vite:dev": "vite",
+    "vite:build": "vite build",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build"
   },
   "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
     "better-sqlite3": "^12.11.1",
     "culori": "^4.0.2",
     "devicon": "^2.18.0",
@@ -26,6 +32,7 @@
     "material-icon-theme": "^5.41.0"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
     "@types/better-sqlite3": "^7.6.13",
     "@types/culori": "^4.0.1",
     "@types/node": "^22.13.4",

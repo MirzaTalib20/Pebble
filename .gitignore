@@ -4,6 +4,9 @@ website/.next/
 out/
 dist/
 dist-pebble/
+dist-web/
+src-tauri/target/
+src-tauri/gen/schemas/
 website/public/download/*.exe
 *.tsbuildinfo
 *.log
