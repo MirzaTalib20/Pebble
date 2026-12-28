@@ -10,24 +10,7 @@
     "frontendDist": "../dist-web"
   },
   "app": {
-    "windows": [
-      {
-        "label": "main",
-        "title": "Pebble",
-        "url": "index.html",
-        "width": 1360,
-        "height": 540,
-        "minWidth": 340,
-        "minHeight": 360,
-        "decorations": false,
-        "transparent": true,
-        "alwaysOnTop": true,
-        "skipTaskbar": true,
-        "visible": false,
-        "shadow": false,
-        "resizable": true
-      }
-    ],
+    "windows": [],
     "security": {
       "csp": "default-src 'self'; img-src 'self' data: https: http:; style-src 'self' 'unsafe-inline'; font-src 'self' data:"
     }

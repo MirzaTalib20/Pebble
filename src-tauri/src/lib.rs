@@ -23,7 +23,10 @@ use database::Database;
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            desktop::show_panel_near_cursor(app);
+            let h = app.clone();
+            tauri::async_runtime::spawn(async move {
+                desktop::show_panel_near_cursor(&h);
+            });
         }))
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(
@@ -47,7 +50,6 @@ pub fn run() {
             app.manage(AppState::new(db, data_dir, loaded_settings, loaded_license));
 
             let handle = app.handle();
-            desktop::attach_panel_events(handle);
             desktop::setup_tray(handle);
             desktop::apply_autostart(handle, autostart);
             let _ = desktop::register_global_hotkey(handle, &hotkey);
@@ -77,6 +79,15 @@ pub fn run() {
             commands::get_file_icon,
             commands::get_language_icon,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Pebble");
+        .build(tauri::generate_context!())
+        .expect("error while building Pebble")
+        .run(|_app_handle, event| {
+            // Stay alive in system tray when all windows are closed/idle-destroyed.
+            // Explicit `app.exit(0)` has `code.is_some()` and exits cleanly.
+            if let tauri::RunEvent::ExitRequested { api, code, .. } = event {
+                if code.is_none() {
+                    api.prevent_exit();
+                }
+            }
+        });
 }

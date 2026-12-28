@@ -20,9 +20,11 @@ use crate::models::{events, PanelBounds, ToastPayload};
 use crate::settings::save_settings;
 
 const TRAY_ID: &str = "pebble-tray";
+const PANEL_IDLE_DESTROY_SECS: u64 = 180;
 
 static LAST_SHOWN_MS: AtomicI64 = AtomicI64::new(0);
 static TOAST_GEN: AtomicU64 = AtomicU64::new(0);
+static PANEL_IDLE_GEN: AtomicU64 = AtomicU64::new(0);
 
 static TRAY_DARK_PNG: &[u8] = include_bytes!("../../resources/tray-dark.png");
 static TRAY_LIGHT_PNG: &[u8] = include_bytes!("../../resources/tray-light.png");
@@ -56,17 +58,46 @@ fn cursor_screen_pos() -> Option<(i32, i32)> {
 // Main panel window lifecycle
 // ---------------------------------------------------------------------------
 
-pub fn attach_panel_events(app: &AppHandle) {
-    let Some(win) = app.get_webview_window("main") else {
-        return;
-    };
+fn schedule_panel_idle_destroy(app: &AppHandle) {
+    let gen = PANEL_IDLE_GEN.fetch_add(1, Ordering::AcqRel) + 1;
+    let handle = app.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        std::thread::sleep(Duration::from_secs(PANEL_IDLE_DESTROY_SECS));
+        if PANEL_IDLE_GEN.load(Ordering::Acquire) == gen {
+            if let Some(win) = handle.get_webview_window("main") {
+                if !win.is_visible().unwrap_or(false) {
+                    let _ = win.destroy();
+                }
+            }
+        }
+    });
+}
 
-    // Apply persisted panel size on startup
-    if let Ok(s) = app.state::<AppState>().settings.lock() {
-        let w = s.panel_bounds.width.max(340);
-        let h = s.panel_bounds.height.max(360);
-        let _ = win.set_size(tauri::LogicalSize::new(w as f64, h as f64));
+fn ensure_panel_window(app: &AppHandle) -> Option<tauri::WebviewWindow> {
+    if let Some(existing) = app.get_webview_window("main") {
+        return Some(existing);
     }
+
+    let (width, height) = app
+        .state::<AppState>()
+        .settings
+        .lock()
+        .map(|s| (s.panel_bounds.width.max(340), s.panel_bounds.height.max(360)))
+        .unwrap_or((1360, 540));
+
+    let win = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+        .title("Pebble")
+        .inner_size(width as f64, height as f64)
+        .min_inner_size(340.0, 360.0)
+        .decorations(false)
+        .transparent(true)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .shadow(false)
+        .resizable(true)
+        .visible(false)
+        .build()
+        .ok()?;
 
     let handle = app.clone();
     win.on_window_event(move |event| match event {
@@ -81,7 +112,6 @@ pub fn attach_panel_events(app: &AppHandle) {
             hide_panel(&handle);
         }
         WindowEvent::CloseRequested { api, .. } => {
-            // Stay resident in system tray instead of exiting
             api.prevent_close();
             hide_panel(&handle);
         }
@@ -90,6 +120,8 @@ pub fn attach_panel_events(app: &AppHandle) {
         }
         _ => {}
     });
+
+    Some(win)
 }
 
 fn persist_panel_bounds(app: &AppHandle) {
@@ -123,7 +155,9 @@ fn persist_panel_bounds(app: &AppHandle) {
 }
 
 pub fn show_panel_near_cursor(app: &AppHandle) {
-    let Some(win) = app.get_webview_window("main") else {
+    // Cancel any pending idle-destroy timer
+    PANEL_IDLE_GEN.fetch_add(1, Ordering::AcqRel);
+    let Some(win) = ensure_panel_window(app) else {
         return;
     };
 
@@ -205,17 +239,17 @@ pub fn hide_panel(app: &AppHandle) {
     if let Some(win) = app.get_webview_window("main") {
         let _ = win.hide();
     }
+    schedule_panel_idle_destroy(app);
 }
 
 pub fn toggle_panel(app: &AppHandle) {
-    let Some(win) = app.get_webview_window("main") else {
-        return;
-    };
-    if win.is_visible().unwrap_or(false) && !win.is_minimized().unwrap_or(false) {
-        hide_panel(app);
-    } else {
-        show_panel_near_cursor(app);
+    if let Some(win) = app.get_webview_window("main") {
+        if win.is_visible().unwrap_or(false) && !win.is_minimized().unwrap_or(false) {
+            hide_panel(app);
+            return;
+        }
     }
+    show_panel_near_cursor(app);
 }
 
 // ---------------------------------------------------------------------------
@@ -322,7 +356,10 @@ pub fn register_global_hotkey(app: &AppHandle, accelerator: &str) -> bool {
     let handle = app.clone();
     gs.on_shortcut(normalized.as_str(), move |_app, _shortcut, event| {
         if event.state == ShortcutState::Pressed {
-            toggle_panel(&handle);
+            let h = handle.clone();
+            tauri::async_runtime::spawn(async move {
+                toggle_panel(&h);
+            });
         }
     })
     .is_ok()
@@ -384,7 +421,12 @@ pub fn setup_tray(app: &AppHandle) {
         })
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id().as_ref() {
-            "open" => show_panel_near_cursor(app),
+            "open" => {
+                let h = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    show_panel_near_cursor(&h);
+                });
+            }
             "settings" => {
                 hide_panel(app);
                 let handle = app.clone();
@@ -417,7 +459,10 @@ pub fn setup_tray(app: &AppHandle) {
                 ..
             } = event
             {
-                show_panel_near_cursor(tray.app_handle());
+                let h = tray.app_handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    show_panel_near_cursor(&h);
+                });
             }
         });
 
