@@ -1,7 +1,12 @@
 mod classifier;
 mod clipboard;
+mod clipboard_write;
 mod commands;
 mod database;
+mod desktop;
+mod icons;
+mod license;
+mod link_preview;
 mod models;
 mod privacy;
 mod settings;
@@ -9,6 +14,7 @@ mod settings;
 use std::sync::Arc;
 
 use tauri::Manager;
+use tauri_plugin_autostart::MacosLauncher;
 
 use clipboard::AppState;
 use database::Database;
@@ -16,6 +22,14 @@ use database::Database;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            desktop::show_panel_near_cursor(app);
+        }))
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .plugin(tauri_plugin_autostart::init(
+            MacosLauncher::LaunchAgent,
+            None,
+        ))
         .setup(|app| {
             let data_dir = app
                 .path()
@@ -26,9 +40,18 @@ pub fn run() {
                 Database::open(data_dir.clone()).expect("failed to open Pebble SQLite database"),
             );
             let loaded_settings = settings::load_settings(&data_dir);
+            let loaded_license = license::get_license_status(&data_dir);
+            let hotkey = loaded_settings.hotkey.clone();
+            let autostart = loaded_settings.start_with_windows;
 
-            app.manage(AppState::new(db, data_dir, loaded_settings));
-            clipboard::start_watcher(app.handle().clone());
+            app.manage(AppState::new(db, data_dir, loaded_settings, loaded_license));
+
+            let handle = app.handle();
+            desktop::attach_panel_events(handle);
+            desktop::setup_tray(handle);
+            desktop::apply_autostart(handle, autostart);
+            let _ = desktop::register_global_hotkey(handle, &hotkey);
+            clipboard::start_watcher(handle.clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

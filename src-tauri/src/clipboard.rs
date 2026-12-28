@@ -26,12 +26,17 @@ pub struct AppState {
 }
 
 impl AppState {
-    pub fn new(db: Arc<Database>, data_dir: PathBuf, settings: AppSettings) -> Self {
+    pub fn new(
+        db: Arc<Database>,
+        data_dir: PathBuf,
+        settings: AppSettings,
+        license: LicenseStatus,
+    ) -> Self {
         Self {
             db,
             data_dir,
             settings: Mutex::new(settings),
-            license: Mutex::new(LicenseStatus::default()),
+            license: Mutex::new(license),
             panel_pinned: AtomicBool::new(false),
         }
     }
@@ -277,10 +282,63 @@ fn process_captured(app: &AppHandle, captured: CapturedClipboard) {
     };
 
     // Persist to SQLite (already running on the dedicated clipboard watcher thread, off UI thread)
+    let first_video = input
+        .file_meta
+        .as_ref()
+        .and_then(|meta| meta.iter().find(|f| f.kind == FileKind::Video))
+        .map(|f| f.path.clone());
+    let link_to_fetch = if settings.fetch_link_titles {
+        input.link_url.clone()
+    } else {
+        None
+    };
+
     if let Ok(saved_item) = state.db.upsert_item(input, max_limit) {
         let all_items = state.db.get_all_items(500);
         let _ = app.emit(events::CLIPBOARD_NEW, &saved_item);
         let _ = app.emit(events::ITEMS_UPDATED, &all_items);
+
+        // Async video thumbnail extraction via Windows IShellItemImageFactory (0 MB overhead)
+        if let Some(video_path) = first_video {
+            if saved_item.thumbnail_path.is_none() {
+                let db = Arc::clone(&state.db);
+                let data_dir = state.data_dir.clone();
+                let item_id = saved_item.id.clone();
+                let handle = app.clone();
+                tauri::async_runtime::spawn_blocking(move || {
+                    if let Some(thumb) =
+                        crate::icons::extract_video_thumbnail_to_disk(&data_dir, &item_id, &video_path)
+                    {
+                        db.update_item_thumbnail(&item_id, &thumb);
+                        let updated = db.get_all_items(500);
+                        let _ = handle.emit(events::ITEMS_UPDATED, updated);
+                    }
+                });
+            }
+        }
+
+        // Async link title & favicon fetch (ONLY when fetch_link_titles is enabled + Cargo feature on)
+        if let Some(url) = link_to_fetch {
+            if saved_item.link_title.is_none() {
+                let db = Arc::clone(&state.db);
+                let item_id = saved_item.id.clone();
+                let handle = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    let (title, favicon) = crate::link_preview::fetch_link_preview(&url).await;
+                    if title.is_some() || favicon.is_some() {
+                        let items = tauri::async_runtime::spawn_blocking(move || {
+                            db.update_link_metadata(&item_id, title.as_deref(), favicon.as_deref());
+                            db.get_all_items(500)
+                        })
+                        .await
+                        .ok();
+                        if let Some(all) = items {
+                            let _ = handle.emit(events::ITEMS_UPDATED, all);
+                        }
+                    }
+                });
+            }
+        }
     }
 }
 
